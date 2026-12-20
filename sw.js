@@ -39,15 +39,18 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  /* الموسوعة: من الكاش الأول، وأول تحميل بيتخزن. */
+  /* الموسوعة: من الكاش الأول، وأول تحميل ناجح بيتخزن. */
   if (req.url === ENCY) {
     e.respondWith(
-      caches.match(ENCY).then((hit) => hit || fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(ENCY, copy)).catch(() => {});
-        }
-        return res;
+      caches.match(ENCY).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(ENCY, copy); }).catch(function () {});
+          }
+          return res;
+        });
       })
     );
     return;
