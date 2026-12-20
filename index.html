@@ -491,6 +491,104 @@ body.has-tabbar .main{padding-block-end:86px}
   .sheet h3{page-break-after:avoid}
   .stubbox{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ==========================================================================
+   الموسوعة الهندسية — قارئ الفصول (يُضاف آخر ملف الأنماط)
+   ========================================================================== */
+.enc-loading{display:flex;align-items:center;gap:12px;padding:26px 4px;color:var(--muted);font-size:14px}
+.enc-spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--accent);display:inline-block;animation:encspin .8s linear infinite;flex:0 0 auto}
+@keyframes encspin{to{transform:rotate(360deg)}}
+.enc-crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--faint);margin:2px 0 10px}
+.enc-crumb .sep{opacity:.6}
+.enc-link{appearance:none;background:none;border:0;padding:0;color:var(--accent2);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.enc-volhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.enc-count{font-size:11.5px;color:var(--faint);white-space:nowrap;padding-top:6px}
+.enc-num-badge{
+  display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border-radius:11px;
+  background:rgba(242,169,0,.12);color:var(--accent2);border:1px solid rgba(242,169,0,.32);
+  font-weight:800;font-size:13px;letter-spacing:.02em
+}
+.enc-reader{max-width:46rem;margin:0 auto}
+.enc-head{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.enc-eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.enc-h1{font-size:clamp(21px,5.2vw,29px);line-height:1.35;margin:0;font-weight:800;color:#fff}
+.enc-toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:18px}
+.enc-toc summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent2);list-style:none}
+.enc-toc summary::-webkit-details-marker{display:none}
+.enc-toc summary::before{content:"▸";display:inline-block;margin-inline-end:8px;transition:transform .15s}
+.enc-toc[open] summary::before{transform:rotate(90deg)}
+.enc-toc ol{margin:10px 0 2px;padding-inline-start:20px}
+.enc-toc li{font-size:13px;line-height:1.75;margin-bottom:3px}
+.enc-toc button{appearance:none;background:none;border:0;padding:0;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;text-align:start}
+.enc-toc button:hover{color:var(--accent2)}
+.enc-body{font-size:17px;line-height:1.95;color:var(--ink)}
+.font-large .enc-body{font-size:19px}
+.enc-body p{margin:0 0 1.05em}
+.enc-body .enc-h2{
+  font-size:18.5px;line-height:1.45;margin:1.7em 0 .7em;color:var(--accent2);
+  font-weight:800;scroll-margin-top:84px;display:flex;gap:10px;align-items:baseline
+}
+.font-large .enc-body .enc-h2{font-size:20.5px}
+.enc-body .enc-h2:first-child{margin-top:.2em}
+.enc-body .enc-h3{
+  font-size:16px;line-height:1.5;margin:1.3em 0 .5em;color:#fff;font-weight:800;
+  scroll-margin-top:84px;opacity:.95
+}
+.font-large .enc-body .enc-h3{font-size:17.5px}
+.enc-body .enc-num{
+  font-size:12.5px;font-weight:800;color:var(--accent);background:rgba(242,169,0,.1);
+  border:1px solid rgba(242,169,0,.28);border-radius:7px;padding:1px 7px;flex:0 0 auto;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em
+}
+.enc-body ul,.enc-body ol{margin:0 0 1.05em;padding-inline-start:22px}
+.enc-body li{margin-bottom:.45em}
+.enc-body li::marker{color:var(--accent)}
+.enc-body .enc-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 1.1em;border:1px solid var(--line);border-radius:12px}
+.enc-body table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6;min-width:100%}
+.enc-body th,.enc-body td{border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);padding:7px 10px;text-align:start;vertical-align:top}
+.enc-body th{background:var(--card2);color:#fff;font-weight:800;font-size:12.5px;white-space:nowrap}
+.enc-body tr:last-child td{border-bottom:0}
+.enc-body th:last-child,.enc-body td:last-child{border-inline-end:0}
+.enc-body .enc-note{
+  border-inline-start:3px solid var(--accent);background:rgba(242,169,0,.07);
+  padding:10px 14px;border-radius:0 10px 10px 0;margin:0 0 1.05em;font-size:15.5px
+}
+.enc-body .enc-flash{animation:encflash 1.6s ease-out}
+@keyframes encflash{0%{background:rgba(242,169,0,.22)}100%{background:transparent}}
+.enc-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.enc-nav .btn{font-size:12.5px;min-height:40px}
+.enc-note-line{font-size:12px;color:var(--faint);margin:10px 0 0}
+.enc-hit-title{display:block}
+.enc-hit-snip{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6;
+  white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.enc-body .enc-lead{
+  font-size:17.5px;color:#dbe7f4;border-inline-start:3px solid rgba(242,169,0,.55);
+  padding-inline-start:13px;margin:0 0 1.25em;line-height:1.85
+}
+.font-large .enc-body .enc-lead{font-size:19.5px}
+.enc-body .enc-fact{
+  font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:7px 11px;margin:0 0 7px;line-height:1.7
+}
+.enc-body .enc-cap{
+  font-size:13.5px;color:var(--faint);font-style:italic;margin:.3em 0 1.15em;
+  padding-inline-start:11px;border-inline-start:2px solid var(--line2);line-height:1.75
+}
+.enc-body .enc-ht{margin-inline-start:2px}
+/* روابط ونصوص لاتينية طويلة في النص الأصلي: تتفصل بدل ما تمدّ الصفحة أفقيًا */
+.enc-body,.enc-body p,.enc-body li,.enc-body bdi{overflow-wrap:anywhere;word-break:break-word}
+.enc-body .enc-h2,.enc-body .enc-h3,.enc-h1,.enc-toc,.enc-toc button{overflow-wrap:anywhere}
+.enc-reader{max-width:100%}
+/* محاذاة صريحة: النص يبدأ من جهة البداية (يمين في العربي) — مش في الوسط */
+.enc-body,.enc-body p,.enc-body li,.enc-body ul,.enc-body ol,
+.enc-body td,.enc-body th,.enc-body .enc-lead,.enc-body .enc-fact,
+.enc-body .enc-cap,.enc-toc li,.enc-toc button{text-align:start}
+.enc-reader{text-align:start}
+/* الشاشات اللي فيها زر رجوع: شعار + «المركز الهندسي» بدل الاسم الإنجليزي اللي بيتقطع */
+.topbar.has-back .brand-t{display:none}
+.topbar.has-back .brand-s{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.topbar.has-back .brand{min-width:0}
+
 </style>
 </head>
 <body>
@@ -522,7 +620,7 @@ const I18N = {
     "svc.analysis.t": "تحليل محرك", "svc.analysis.d": "سرعة تزامنية، انزلاق، ومقطع سلك مناسب",
     "svc.diagnosis.t": "تشخيص الأعطال", "svc.diagnosis.d": "أعراض ← أعطال محتملة ← خطوات فحص",
     "svc.tests.t": "الاختبارات الكهربائية", "svc.tests.d": "إرشادات وقيم مرجعية للعزل والاستمرارية",
-    "svc.encyclopedia.t": "الموسوعة الهندسية", "svc.encyclopedia.d": "مصطلحات ومواد مرجعية",
+    "svc.encyclopedia.t": "الموسوعة الهندسية", "svc.encyclopedia.d": "106 فصلًا هندسيًا — اقرأ وابحث أوفلاين",
     "svc.projects.t": "مشاريعي ومحركاتي", "svc.projects.d": "كل محرك ومشروع محفوظ",
     "svc.education.t": "التعليم الهندسي", "svc.education.d": "دروس مبسطة من الأساسيات",
     "svc.search.t": "البحث الذكي", "svc.search.d": "بحث موحد في كل المحتوى والمشاريع",
@@ -662,6 +760,24 @@ const I18N = {
     "safety.diag": "التشخيص هنا إرشادي من الأعراض اللي بتدخلها. مفيش أي تحكم أو تشغيل حي. الفحص البصري فقط للمبتدئ؛ القياسات الكهربائية لفني مؤهل.",
     "safety.gen": "التطبيق أداة حساب ومرجع، مش جهاز قياس.",
 
+    "app.org.short": "المركز الهندسي",
+    "enc.title": "الموسوعة الهندسية",
+    "enc.sub": "106 فصلًا في عشرة مجلدات — من الكهرباء إلى بيانات المصنعين.",
+    "enc.loading": "بيتم تحميل الموسوعة…",
+    "enc.errT": "تعذر تحميل الموسوعة",
+    "enc.errB": "اتأكد إن ملف encyclopedia.json موجود جنب التطبيق. أول تحميل بيحتاج إنترنت، وبعدها بيشتغل أوفلاين.",
+    "enc.retry": "حاول تاني",
+    "enc.chapters": "{n} فصل",
+    "enc.totals": "{v} مجلدات · {c} فصل",
+    "enc.chapter": "الفصل",
+    "enc.ofN": "من {n} فصل",
+    "enc.toc": "فهرس الفصل",
+    "enc.prev": "الفصل السابق",
+    "enc.next": "الفصل التالي",
+    "enc.offlineNote": "الموسوعة بتتحمّل مرة واحدة وبتتخزن على الجهاز — بعدها الفصول بتفتح بدون إنترنت.",
+    "enc.idxLoading": "بيتم تجهيز فهرس الفصول للبحث…",
+    "enc.idxOffline": "فهرس الفصول مش متاح دلوقتي — افتح الموسوعة مرة واحدة بالإنترنت.",
+    "search.chapters": "الفصول",
     "lib.encyclopedia.title": "الموسوعة الهندسية",
     "lib.encyclopedia.sub": "مراجع ومصطلحات المحركات واللف.",
     "lib.faults.title": "مكتبة الأعطال",
@@ -724,7 +840,7 @@ const I18N = {
     "svc.analysis.t": "Motor analysis", "svc.analysis.d": "Synchronous speed, slip and a fitting wire size",
     "svc.diagnosis.t": "Fault diagnosis", "svc.diagnosis.d": "Symptoms → likely faults → inspection steps",
     "svc.tests.t": "Electrical tests", "svc.tests.d": "Guidance and reference values for insulation and continuity",
-    "svc.encyclopedia.t": "Engineering encyclopedia", "svc.encyclopedia.d": "Terms and reference material",
+    "svc.encyclopedia.t": "Engineering encyclopedia", "svc.encyclopedia.d": "106 engineering chapters — read and search offline",
     "svc.projects.t": "My projects & motors", "svc.projects.d": "Every saved motor and project",
     "svc.education.t": "Engineering education", "svc.education.d": "Short lessons from the basics",
     "svc.search.t": "Smart search", "svc.search.d": "One search across all content and projects",
@@ -864,6 +980,24 @@ const I18N = {
     "safety.diag": "Diagnosis here is guidance derived from the symptoms you enter. There is no live control or operation. Visual inspection only for beginners; electrical measurements are for a qualified technician.",
     "safety.gen": "This app is a calculation and reference tool, not a measuring instrument.",
 
+    "app.org.short": "Engineering Center",
+    "enc.title": "Engineering encyclopedia",
+    "enc.sub": "106 chapters across ten volumes — from electricity to manufacturer data.",
+    "enc.loading": "Loading the encyclopedia…",
+    "enc.errT": "The encyclopedia could not load",
+    "enc.errB": "Make sure encyclopedia.json sits next to the app. The first load needs a connection; after that it works offline.",
+    "enc.retry": "Try again",
+    "enc.chapters": "{n} chapters",
+    "enc.totals": "{v} volumes · {c} chapters",
+    "enc.chapter": "Chapter",
+    "enc.ofN": "of {n}",
+    "enc.toc": "Chapter contents",
+    "enc.prev": "Previous chapter",
+    "enc.next": "Next chapter",
+    "enc.offlineNote": "The encyclopedia downloads once and is stored on the device — chapters then open offline.",
+    "enc.idxLoading": "Indexing chapters for search…",
+    "enc.idxOffline": "The chapter index is unavailable — open the encyclopedia once with a connection.",
+    "search.chapters": "Chapters",
     "lib.encyclopedia.title": "Engineering encyclopedia",
     "lib.encyclopedia.sub": "Motor and winding references and terms.",
     "lib.faults.title": "Fault library",
@@ -3627,10 +3761,10 @@ function closeModal() { if (_modal && _modal.parentNode) _modal.remove(); _modal
 function topbar(r) {
   const back = (r.view !== "home" && r.view !== "splash") ?
     '<button class="iconbtn" data-act="back" aria-label="' + esc(t("common.back")) + '">' + svg("back") + "</button>" : "";
-  return '<header class="topbar no-print"><div class="wrap topbar-in">' + back +
+  return '<header class="topbar no-print' + (back ? " has-back" : "") + '"><div class="wrap topbar-in">' + back +
     '<div class="brand"><img class="topbar-logo" src="./logo-mark.png" alt="" width="26" height="27">' +
     '<div class="brand-txt"><div class="brand-t">' + esc(t("app.name")) + "</div>" +
-    '<div class="brand-s">' + esc(t("app.org")) + "</div></div></div>" +
+    '<div class="brand-s">' + esc(back ? t("app.org.short") : t("app.org")) + "</div></div></div>" +
     '<button class="iconbtn langbtn" data-act="lang" aria-label="Language">' +
     (LANG === "ar" ? "EN" : "ع") + "</button>" +
     "</div></header>";
@@ -3690,6 +3824,7 @@ function render() {
     case "profile": main = viewProfile(); break;
     case "about": main = viewAbout(); break;
     case "lib": main = viewLib(r.a); break;
+    case "enc": main = viewEnc(r); break;
     case "report": main = viewReport(r.a); break;
     default: main = '<div class="wrap"><div class="empty"><h3>404</h3><p>' + esc(t("common.na")) +
       '</p><a class="btn" href="#/home">' + esc(t("nav.home")) + "</a></div></div>";
@@ -3698,6 +3833,7 @@ function render() {
     (r.view === "report" ? "" : tabbar(r));
   window.scrollTo(0, 0);
   applyFontSize();
+  if (typeof encAfterRender === "function") encAfterRender(r);
 }
 function applyFontSize() {
   const big = APP.settings && APP.settings.font === "large";
@@ -3837,6 +3973,7 @@ function projectRow(p) {
 
 /* ---------- المكتبات ---------- */
 function viewLib(kind) {
+  if (kind === "encyclopedia" && typeof viewEnc === "function") return viewEnc({ a: "", b: "", c: "" });
   const def = CONTENT_KINDS.filter(function (k) { return k.id === kind; })[0];
   if (!def) return '<div class="wrap"><div class="empty"><h3>' + esc(t("common.na")) + "</h3></div></div>";
   const safety = (kind === "faults" || kind === "tests") ?
@@ -4516,6 +4653,314 @@ function viewReport(id) {
 }
 </script>
 <script>
+/* ENC_MODULE_V1 — الموسوعة الهندسية (مولّد من src/enc.js) */
+/* ==========================================================================
+   9) الموسوعة الهندسية — 106 فصلًا في 10 مجلدات
+   مجلدات ← فصول ← قارئ. ملف encyclopedia.json بيتحمّل بشكل كسول
+   (مش بيأخّر أول رسم للتطبيق) وبيتخزّن في كاش الـ service worker للأوفلاين.
+   ========================================================================== */
+"use strict";
+
+var ENC = { state: "idle", data: null, err: "", idx: null, waiters: [] };
+
+/* ---------- تحميل كسول ---------- */
+function encLoad() {
+  if (ENC.state === "ready") return Promise.resolve(ENC.data);
+  if (ENC.state === "loading") {
+    return new Promise(function (res) { ENC.waiters.push(res); });
+  }
+  ENC.state = "loading";
+  return fetch("./encyclopedia.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (d) {
+      ENC.data = d; ENC.state = "ready"; ENC.err = ""; ENC.idx = null;
+      encFlush(d);
+      encRefresh();
+      setTimeout(function () { try { encIndex(); } catch (e) {} }, 250);
+      return d;
+    })
+    .catch(function (e) {
+      ENC.state = "error"; ENC.err = (e && e.message) || String(e);
+      encFlush(null);
+      encRefresh();
+      return null;
+    });
+}
+function encFlush(v) { var w = ENC.waiters; ENC.waiters = []; w.forEach(function (f) { f(v); }); }
+function encMaybeLoad(q) {
+  if (!q || String(q).trim().length < 2) return;
+  if (ENC.state === "idle") encLoad();
+}
+function encRefresh() {
+  var r = parseHash();
+  if (r.view === "enc" || (r.view === "lib" && r.a === "encyclopedia")) { render(); return; }
+  if (r.view === "search") {
+    var inp = document.getElementById("search-input");
+    var box = document.getElementById("search-results");
+    if (box && inp) box.innerHTML = searchResultsHTML(inp.value);
+  }
+}
+
+/* ---------- بيانات ---------- */
+function encVols() { return (ENC.data && ENC.data.volumes) || []; }
+function encVol(n) {
+  n = Number(n);
+  var v = encVols().filter(function (x) { return Number(x.n) === n; })[0];
+  return v || null;
+}
+function encChap(vn, cn) {
+  var v = encVol(vn);
+  if (!v) return null;
+  return (v.chapters || []).filter(function (c) { return Number(c.n) === Number(cn); })[0] || null;
+}
+function encFlat() {
+  var out = [];
+  encVols().forEach(function (v) { (v.chapters || []).forEach(function (c) { out.push({ v: v, c: c }); }); });
+  return out;
+}
+function encTotal() { return encFlat().length; }
+function encVolTitle(v) { return v.title || v.name || ""; }
+
+/* ---------- حالات ---------- */
+function encLoadingHTML() {
+  return '<div class="sect-head"><div><div class="eyebrow">' + esc(t("svc.encyclopedia.t")) + '</div>' +
+    '<h1>' + esc(t("enc.title")) + '</h1><p class="sub">' + esc(t("enc.sub")) + '</p></div></div>' +
+    '<div class="enc-loading"><span class="enc-spin"></span><span>' + esc(t("enc.loading")) + '</span></div>';
+}
+function encErrorHTML() {
+  return '<div class="sect-head"><div><h1>' + esc(t("enc.title")) + '</h1></div></div>' +
+    '<div class="panel"><h3>' + esc(t("enc.errT")) + '</h3>' +
+    '<p class="small muted">' + esc(t("enc.errB")) + '</p>' +
+    (ENC.err ? '<p class="small" dir="ltr" style="color:var(--faint)">' + esc(ENC.err) + '</p>' : "") +
+    '<div class="btnrow"><button class="btn btn-primary" data-act="enc-retry">' + esc(t("enc.retry")) + '</button>' +
+    '<button class="btn btn-ghost" data-act="go" data-to="#/home">' + esc(t("nav.home")) + '</button></div></div>';
+}
+function enc404() {
+  return '<div class="sect-head"><div><h1>' + esc(t("enc.title")) + '</h1></div></div>' +
+    '<div class="empty"><h3>' + esc(t("search.empty")) + '</h3>' +
+    '<p class="small">' + esc(t("enc.errB")) + '</p>' +
+    '<a class="btn" href="#/lib/encyclopedia">' + esc(t("enc.title")) + '</a></div>';
+}
+
+/* ---------- المستويات ---------- */
+function viewEnc(r) {
+  var vol = Number(r.a || 0), chap = Number(r.b || 0), sec = r.c || "";
+  if (ENC.state === "idle") { encLoad(); return '<div class="wrap screen">' + encLoadingHTML() + '</div>'; }
+  if (ENC.state === "loading") return '<div class="wrap screen">' + encLoadingHTML() + '</div>';
+  if (ENC.state === "error") return '<div class="wrap screen">' + encErrorHTML() + '</div>';
+  if (!encVols().length) return '<div class="wrap screen">' + encErrorHTML() + '</div>';
+  if (!vol) return encVolumesHTML();
+  var v = encVol(vol);
+  if (!v) return '<div class="wrap screen">' + enc404() + '</div>';
+  if (!chap) return encChaptersHTML(v);
+  var c = encChap(vol, chap);
+  if (!c) return '<div class="wrap screen">' + enc404() + '</div>';
+  return encReaderHTML(v, c, sec);
+}
+
+function encVolumesHTML() {
+  var vols = encVols();
+  var tot = encTotal();
+  var rows = vols.map(function (v) {
+    var n = (v.chapters || []).length;
+    return '<button class="item" data-act="go" data-to="#/enc/' + v.n + '">' +
+      '<span class="enc-num-badge">' + esc(v.n) + '</span>' +
+      '<span class="body"><span class="t">' + esc(encVolTitle(v)) + '</span>' +
+      '<span class="d">' + esc(t("enc.chapters", { n: n })) + '</span></span>' +
+      '<span class="chev">' + svg("next") + '</span></button>';
+  }).join("");
+  return '<div class="wrap screen">' +
+    '<div class="sect-head"><div><div class="eyebrow">' + esc(t("svc.encyclopedia.t")) + '</div>' +
+    '<h1>' + esc(t("enc.title")) + '</h1><p class="sub">' + esc(t("enc.sub")) + '</p></div></div>' +
+    '<div class="panel tight"><div class="flex" style="justify-content:space-between;align-items:center">' +
+    '<span class="small muted">' + esc(t("enc.totals", { v: vols.length, c: tot })) + '</span>' +
+    '<button class="btn btn-sm btn-ghost" data-act="go" data-to="#/search">' + svg("search") + " " + esc(t("nav.search")) + '</button>' +
+    '</div></div>' +
+    rows +
+    '<p class="enc-note-line">' + esc(t("enc.offlineNote")) + '</p>' +
+    '</div>';
+}
+
+function encChaptersHTML(v) {
+  var chs = (v.chapters || []);
+  var rows = chs.map(function (c) {
+    var first = encFirstLine(c.html);
+    return '<button class="item" data-act="go" data-to="#/enc/' + v.n + '/' + c.n + '">' +
+      '<span class="body"><span class="t">' + esc(c.number ? c.number + " · " : "") + esc(c.title) + '</span>' +
+      (first ? '<span class="d">' + esc(first) + '</span>' : "") + '</span>' +
+      '<span class="chev">' + svg("next") + '</span></button>';
+  }).join("");
+  return '<div class="wrap screen">' +
+    '<div class="enc-crumb"><button class="enc-link" data-act="go" data-to="#/lib/encyclopedia">' + esc(t("enc.title")) + '</button>' +
+    '<span class="sep">/</span><span>' + esc(encVolTitle(v)) + '</span></div>' +
+    '<div class="sect-head"><div><h1>' + esc(encVolTitle(v)) + '</h1>' +
+    '<p class="sub">' + esc(t("enc.chapters", { n: chs.length })) + '</p></div></div>' +
+    rows + '</div>';
+}
+
+function encFirstLine(html) {
+  var m = String(html || "").replace(/<h[23][^>]*>[\s\S]*?<\/h[23]>/g, "")
+    .replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
+  return m ? m.slice(0, 110) : "";
+}
+
+/* ---------- القارئ ---------- */
+function encTOC(html, vol, chap) {
+  var re = /<h([23])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g, m, out = [];
+  while ((m = re.exec(String(html || "")))) {
+    var txt = String(m[3]).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (!txt) continue;
+    out.push('<li style="margin-inline-start:' + (m[1] === "3" ? "14px" : "0") + '">' +
+      '<button data-act="enc-sec" data-sec="' + esc(m[2]) + '">' + esc(txt) + '</button></li>');
+  }
+  return out.length ? out.join("") : "";
+}
+
+function encReaderHTML(v, c, sec) {
+  var flat = encFlat();
+  var i = -1;
+  for (var k = 0; k < flat.length; k++) {
+    if (Number(flat[k].v.n) === Number(v.n) && Number(flat[k].c.n) === Number(c.n)) { i = k; break; }
+  }
+  var prev = i > 0 ? flat[i - 1] : null;
+  var next = (i >= 0 && i < flat.length - 1) ? flat[i + 1] : null;
+  var toc = encTOC(c.html, v.n, c.n);
+  return '<div class="wrap screen">' +
+    '<div class="enc-crumb">' +
+    '<button class="enc-link" data-act="go" data-to="#/lib/encyclopedia">' + esc(t("enc.title")) + '</button>' +
+    '<span class="sep">/</span>' +
+    '<button class="enc-link" data-act="go" data-to="#/enc/' + v.n + '">' + esc(encVolTitle(v)) + '</button>' +
+    '<span class="sep">/</span><span>' + esc(c.number) + '</span></div>' +
+    '<article class="enc-reader">' +
+    '<header class="enc-head"><div class="enc-eyebrow">' + esc(t("enc.chapter")) + " " + esc(c.number) +
+    " · " + esc(t("enc.ofN", { n: flat.length })) + '</div>' +
+    '<h1 class="enc-h1">' + esc(c.title) + '</h1></header>' +
+    (toc ? '<details class="enc-toc"><summary>' + esc(t("enc.toc")) + '</summary><ol>' + toc + '</ol></details>' : "") +
+    '<div class="enc-body">' + (c.html || "") + '</div>' +
+    '<nav class="enc-nav">' +
+    (prev ? '<button class="btn btn-ghost" data-act="go" data-to="#/enc/' + prev.v.n + '/' + prev.c.n + '">' +
+      svg("back") + " " + esc(t("enc.prev")) + '</button>' : "<span></span>") +
+    (next ? '<button class="btn btn-ghost" data-act="go" data-to="#/enc/' + next.v.n + '/' + next.c.n + '">' +
+      esc(t("enc.next")) + " " + svg("next") + '</button>' : "<span></span>") +
+    '</nav></article></div>';
+}
+
+function encAfterRender(r) {
+  if (!r || r.view !== "enc" || !r.c) return;
+  var el = document.getElementById(r.c);
+  if (!el) return;
+  try { el.scrollIntoView({ block: "start" }); } catch (e) { }
+  el.classList.add("enc-flash");
+  setTimeout(function () { el.classList.remove("enc-flash"); }, 1700);
+}
+
+/* ---------- البحث ---------- */
+function encStrip(h) {
+  return String(h || "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/(p|li|tr|h[1-6]|td|th)>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&[a-z]+;/gi, " ");
+}
+
+function encIndex() {
+  if (ENC.idx) return ENC.idx;
+  var idx = [];
+  encFlat().forEach(function (x) {
+    var v = x.v, c = x.c, html = String(c.html || "");
+    var secs = [], re = /<h([23])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g, m, last = 0, curId = "", curTitle = "";
+    while ((m = re.exec(html))) {
+      secs.push({ id: curId, title: curTitle, html: html.slice(last, m.index) });
+      curId = m[2]; curTitle = encStrip(m[3]).replace(/\s+/g, " ").trim(); last = re.lastIndex;
+    }
+    secs.push({ id: curId, title: curTitle, html: html.slice(last) });
+    var packed = [];
+    secs.forEach(function (s) {
+      var text = encStrip(s.html).replace(/\s+/g, " ").trim();
+      if (text.length < 2) return;
+      packed.push({ id: s.id, title: s.title, text: text, nt: norm(text) });
+    });
+    idx.push({
+      v: Number(v.n), vn: encVolTitle(v), chap: Number(c.n),
+      num: String(c.number || ""), title: String(c.title || ""),
+      nt: norm(String(c.number || "") + " " + String(c.title || "")),
+      secs: packed
+    });
+  });
+  ENC.idx = idx;
+  return idx;
+}
+
+function encSnip(text, at, len) {
+  var s = Math.max(0, at - 55), e = Math.min(text.length, at + len + 75);
+  var out = text.slice(s, e);
+  if (s > 0) out = "…" + out;
+  if (e < text.length) out = out + "…";
+  return out;
+}
+
+function encSearchHits(nq, hits) {
+  if (!nq || ENC.state !== "ready") return;
+  var idx;
+  try { idx = encIndex(); } catch (e) { return; }
+  var MAX = 60;
+  /* عناوين الفصول الأول */
+  idx.forEach(function (ch) {
+    if (hits.length >= MAX) return;
+    if (ch.nt.indexOf(nq) < 0) return;
+    hits.push({
+      kind: "chapters", id: "c" + ch.v + "-" + ch.chap, enc: 1, vol: ch.v, chap: ch.chap, sec: "",
+      title: (ch.num ? ch.num + " · " : "") + ch.title, sub: ch.vn
+    });
+  });
+  /* ثم الأقسام، بحد أقصى قسمين لكل فصل */
+  idx.forEach(function (ch) {
+    if (hits.length >= MAX) return;
+    var n = 0;
+    for (var i = 0; i < ch.secs.length && n < 2 && hits.length < MAX; i++) {
+      var s = ch.secs[i], at = s.nt.indexOf(nq);
+      if (at < 0) continue;
+      hits.push({
+        kind: "chapters", id: "s" + ch.v + "-" + ch.chap + "-" + i, enc: 1, vol: ch.v, chap: ch.chap, sec: s.id,
+        title: (ch.num ? ch.num + " · " : "") + (s.title || ch.title),
+        sub: (ch.title || ch.vn) + " — " + encSnip(s.text, at, nq.length)
+      });
+      n++;
+    }
+  });
+}
+
+function encSearchNote() {
+  if (ENC.state === "loading") {
+    return '<div class="enc-loading"><span class="enc-spin"></span><span>' + esc(t("enc.idxLoading")) + '</span></div>';
+  }
+  if (ENC.state === "error") {
+    return '<p class="enc-note-line">' + esc(t("enc.idxOffline")) + '</p>';
+  }
+  return "";
+}
+
+/* ---------- أفعال ---------- */
+ACTIONS["enc-retry"] = function () { ENC.state = "idle"; encLoad(); render(); };
+ACTIONS["enc-open"] = function (el) {
+  var v = el.getAttribute("data-vol"), c = el.getAttribute("data-chap"), s = el.getAttribute("data-sec") || "";
+  go("#/enc/" + v + "/" + c + (s ? "/" + s : ""));
+};
+ACTIONS["enc-sec"] = function (el) {
+  var id = el.getAttribute("data-sec");
+  var t2 = document.getElementById(id);
+  if (!t2) return;
+  try { t2.scrollIntoView({ block: "start" }); } catch (e) {}
+  t2.classList.add("enc-flash");
+  setTimeout(function () { t2.classList.remove("enc-flash"); }, 1700);
+  var d = el.closest("details");
+  if (d) d.open = false;
+};
+
+</script>
+<script>
 /* ==========================================================================
    10) الشاشات: المشاريع، البحث، الإعدادات، الحساب، حول
    ========================================================================== */
@@ -4584,6 +5029,7 @@ function searchHits(q) {
         sub: String(L(it).text).split("\n")[0].replace(/^- /, "").slice(0, 90) });
     }
   });
+  if (typeof encSearchHits === "function") encSearchHits(nq, hits);
   return hits;
 }
 function searchResultsHTML(q) {
@@ -4598,15 +5044,17 @@ function searchResultsHTML(q) {
     return '<span class="badge ' + cls + '" style="margin-inline-end:8px">' + esc(t("search." + k)) + "</span>";
   };
   return '<div class="small muted" style="margin-bottom:8px">' + esc(t("search.results", { n: shown.length })) + "</div>" +
+    (typeof encSearchNote === "function" ? encSearchNote() : "") +
     shown.map(function (h) {
-      const act = h.project ? 'data-act="open" data-id="' + h.id + '"' : 'data-act="item" data-kind="' + h.kind + '" data-id="' + h.id + '"';
+      const act = h.enc ? 'data-act="enc-open" data-vol="' + h.vol + '" data-chap="' + h.chap + '" data-sec="' + (h.sec || "") + '"'
+        : h.project ? 'data-act="open" data-id="' + h.id + '"' : 'data-act="item" data-kind="' + h.kind + '" data-id="' + h.id + '"';
       return '<button class="item" ' + act + "><span class=\"body\">" + badge(h.kind) +
-        '<span class="t">' + esc(h.title) + '</span><span class="d">' + esc(h.sub) + "</span></span>" +
+        '<span class="t">' + esc(h.title) + '</span><span class="' + (h.enc ? "d enc-hit-snip" : "d") + '">' + esc(h.sub) + "</span></span>" +
         '<span class="chev">' + svg("next") + "</span></button>";
     }).join("");
 }
 function viewSearch() {
-  const kinds = ["all", "projects", "glossary", "faults", "tests", "encyclopedia", "education"];
+  const kinds = ["all", "projects", "chapters", "glossary", "faults", "tests", "encyclopedia", "education"];
   return '<div class="wrap screen">' +
     '<div class="sect-head"><div><h1>' + esc(t("search.title")) + '</h1><p class="sub">' +
     esc(t("search.sub")) + "</p></div></div>" +
@@ -4802,6 +5250,7 @@ ACTIONS["clear-all"] = function () {
 document.addEventListener("input", function (ev) {
   const el = ev.target;
   if (el.id === "search-input") {
+    if (typeof encMaybeLoad === "function") encMaybeLoad(el.value);
     const box = document.getElementById("search-results");
     if (box) box.innerHTML = searchResultsHTML(el.value);
   }
