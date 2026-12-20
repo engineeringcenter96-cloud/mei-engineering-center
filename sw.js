@@ -3,9 +3,12 @@
    even when the page and this file are served from different paths. */
 const P = new URLSearchParams(self.location.search);
 const PAGE = P.get("page") || "./";
-const CACHE = "mei-v0.1.2";
+const CACHE = "mei-v0.2.0";
 const IMGS = ["icon-180.png", "icon-192.png", "icon-512.png", "logo-mark.png", "logo-full.png"]
   .map((f) => new URL(f, self.registration.scope).href);
+/* الموسوعة (حوالي 4MB) مش بتتحمّل وقت التثبيت عشان أول فتحة تفضل خفيفة.
+   بتتخزن أول مرة تتفتح، وبعد كده الفصول بتفتح أوفلاين. */
+const ENCY = new URL("encyclopedia.json", self.registration.scope).href;
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -33,6 +36,19 @@ self.addEventListener("fetch", (e) => {
         caches.open(CACHE).then((c) => c.put(PAGE, copy)).catch(() => {});
         return res;
       }).catch(() => caches.match(PAGE, { ignoreSearch: true }))
+    );
+    return;
+  }
+  /* الموسوعة: من الكاش الأول، وأول تحميل بيتخزن. */
+  if (req.url === ENCY) {
+    e.respondWith(
+      caches.match(ENCY).then((hit) => hit || fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(ENCY, copy)).catch(() => {});
+        }
+        return res;
+      })
     );
     return;
   }
