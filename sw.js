@@ -1,0 +1,49 @@
+/* MEI — service worker: keeps the app available offline after the first load.
+   Path-agnostic: the page passes its own URL as ?page=… so the cache works
+   even when the page and this file are served from different paths. */
+const P = new URLSearchParams(self.location.search);
+const PAGE = P.get("page") || "./";
+const CACHE = "mei-v0.1.2";
+const IMGS = ["icon-180.png", "icon-192.png", "icon-512.png", "logo-mark.png", "logo-full.png"]
+  .map((f) => new URL(f, self.registration.scope).href);
+
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE).then((c) => Promise.all([PAGE].concat(IMGS).map((u) => c.add(u).catch(() => {}))))
+  );
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  // الصفحة نفسها: الشبكة الأول (عشان التحديثات توصل)، والكاش لو مفيش نت
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(PAGE, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(PAGE, { ignoreSearch: true }))
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match(PAGE, { ignoreSearch: true }));
+    })
+  );
+});
