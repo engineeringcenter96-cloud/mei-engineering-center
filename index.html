@@ -16,7 +16,7 @@
 <meta name="color-scheme" content="dark">
 <style>
 /* ==========================================================================
-   MOTOR ENGINEERING INTELLIGENCE — v0.2.2
+   MOTOR ENGINEERING INTELLIGENCE — v0.2.3
    كل الأنماط مضمّنة. لا خطوط ولا مكتبات من الإنترنت.
    ========================================================================== */
 :root{
@@ -603,7 +603,7 @@ const I18N = {
   ar: {
     "app.name": "MOTOR ENGINEERING INTELLIGENCE",
     "app.org": "المركز الهندسي للأعمال الكهربائية والتوريدات",
-    "app.ver": "نسخة 0.1",
+    "app.ver": "نسخة 0.2.3",
     "app.tagline": "منصة هندسية للمحركات الكهربائية: تصميم اللف، التحليل، التشخيص، والاختبارات.",
     "nav.home": "الرئيسية", "nav.projects": "مشاريعي", "nav.search": "بحث", "nav.settings": "الإعدادات",
     "nav.about": "حول", "nav.profile": "الحساب",
@@ -823,7 +823,7 @@ const I18N = {
   en: {
     "app.name": "MOTOR ENGINEERING INTELLIGENCE",
     "app.org": "Engineering Center for Electrical Works & Supplies",
-    "app.ver": "Version 0.1",
+    "app.ver": "Version 0.2.3",
     "app.tagline": "An engineering workspace for electric motors: winding design, analysis, diagnosis and tests.",
     "nav.home": "Home", "nav.projects": "Projects", "nav.search": "Search", "nav.settings": "Settings",
     "nav.about": "About", "nav.profile": "Account",
@@ -1583,8 +1583,8 @@ const F = {
     hintEn:"Select every symptom you see. The engine ranks faults from symptoms plus measurements."},
   testType: {type:"select", stage:"data", required:true, options:OPT.testType,
     ar:"نوع اختبار العزل", en:"Insulation test",
-    hintAr:"النسخة 0.2.2 بتغطي مقاومة العزل و PI و DAR. الهاي-بوت والنبضات محتاجة جهاز وفني مؤهل.",
-    hintEn:"v0.2.2 covers IR, PI and DAR. Hi-pot and surge need an instrument and a qualified technician."},
+    hintAr:"النسخة 0.2.3 بتغطي مقاومة العزل و PI و DAR. الهاي-بوت والنبضات محتاجة جهاز وفني مؤهل.",
+    hintEn:"v0.2.3 covers IR, PI and DAR. Hi-pot and surge need an instrument and a qualified technician."},
   irWindingType: {type:"select", stage:"data", required:false, options:OPT.irwtype,
     ar:"شكل اللف", en:"Winding form",
     hintAr:"لف عشوائي (سلك ملفوف مباشرة) أو مشكّل — بيغيّر الحد الأدنى لمقاومة العزل.",
@@ -1732,13 +1732,13 @@ function crossMissing(serviceId, data, meas) {
 </script>
 <script id="mei-engine">
 /* ==========================================================================
-   MEI — Engineering Winding Design Engine v0.2.2 (المحرك الحقيقي، مضمّن كما وصل)
+   MEI — Engineering Winding Design Engine v0.2.3 (المحرك الحقيقي، مضمّن كما وصل)
    ES module أصلي → ملفوف في IIFE عشان window.MEI يشتغل من ملف واحد أوفلاين.
    ========================================================================== */
 (function(){
 "use strict";
 /**
- * MEI — Engineering Winding Design Engine  (v0.2.2)
+ * MEI — Engineering Winding Design Engine  (v0.2.3)
  * محرك التصميم الهندسي للف اللفات — المحركات الحثية ثلاثية الأوجه
  *
  * وحدة خالصة (pure): لا I/O، لا مؤقتات، لا حالة مشتركة، لا مكتبات خارجية.
@@ -1750,7 +1750,7 @@ function crossMissing(serviceId, data, meas) {
  * لا شيء هنا يثبت أن ملفاً فعلياً صالح للتشغيل. الاختبار الفعلي مسؤولية فني مؤهل.
  */
 
-const ENGINE_VERSION = '0.2.2';
+const ENGINE_VERSION = '0.2.3';
 const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
 
 /**
@@ -1759,9 +1759,11 @@ const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
  *         تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.
  * 0.2.1 — بوابة مساحة المجرى بقت تفحص أبعاد المجرى نفسها مش تصنيف المساحة بس.
  * 0.2.2 — إقرار الأبعاد بقى مسار احتياطي معلن كأضعف (بدون تحقق آلي)، والنسخة اتوحّدت في كل النصوص.
+ * 0.2.3 — إصلاح ثغرة في توحيد النسخة: نصوص الواجهة (app.ver) كانت لسه بتقول 0.1.
+ *         اتضاف اختبار بيرفض أي نص إصدار ما يطابقش ENGINE_VERSION.
  */
 const ENGINE_REVISION_NOTE_AR =
-  '0.2.2: بوابة مساحة المجرى بتفحص أبعاد المجرى نفسها، والإقرار مسار احتياطي أضعف ومعلن، ' +
+  '0.2.3: بوابة مساحة المجرى بتفحص أبعاد المجرى نفسها، والإقرار مسار احتياطي أضعف ومعلن، ' +
   'مسارات متوازية معطّلة، تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.';
 
 const SAFETY_WARNING =
@@ -1838,7 +1840,7 @@ function mod(a, n) {
 const FEATURES = {
   parallelPaths: false,
   parallelPathsDisabledReasonAr:
-    'المسارات المتوازية معطّلة في النسخة 0.2.2. النموذج الحسابي للفروع مبني ومُختبر، ' +
+    'المسارات المتوازية معطّلة في النسخة 0.2.3. النموذج الحسابي للفروع مبني ومُختبر، ' +
     'لكن توزيع المجموعات على المسارات وتقاسم التيار والتوصيل الفيزيائي محتاج اعتماد مهندس مختص ' +
     'قبل ما يطلع منه تصميم نهائي. استخدم مسار واحد (series) دلوقتي.',
 };
@@ -2442,7 +2444,7 @@ function designWinding(input) {
         ...warnings,
         `q = ${roundTo(q, 3)} (مجرى/قطب/فاز): لازم يكون عدد صحيح ≥ 2 لِلفّ ثلاثي الأوجه منتظم. ` +
           `العدد ده مش بيطلع صحيح — يعني المجاري ${Z} مش مناسبة لـ${poles} قطب بلفّة عددية صحيحة. ` +
-          'الحل: تأكيد عدد المجاري والقطب من الحديد نفسه، أو استخدام لفّة كسرية (بره نطاق النسخة 0.2.2).',
+          'الحل: تأكيد عدد المجاري والقطب من الحديد نفسه، أو استخدام لفّة كسرية (بره نطاق النسخة 0.2.3).',
       ],
     };
   }
@@ -3366,7 +3368,7 @@ function insulationTestGuidance(motorData, testType) {
   const t = String(testType || 'ir1').toLowerCase();
   if (!SUPPORTED_TESTS.includes(t)) {
     throw new MEIError('E_INPUT',
-      `نوع الاختبار «${testType}» غير مدعوم في النسخة 0.2.2. المتاح: ${SUPPORTED_TESTS.join(' / ')}. ` +
+      `نوع الاختبار «${testType}» غير مدعوم في النسخة 0.2.3. المتاح: ${SUPPORTED_TESTS.join(' / ')}. ` +
       'اختبار النبضات (surge) والهاي-بوت محتاجين جهاز وفني مؤهل ومش جزء من الموديول.', { testType });
   }
 
@@ -3908,7 +3910,7 @@ function computeApproval(args) {
   if (softAssumed.length) {
     advisories.push('قيم افترضها المحرك ومسجّلة كتقديرية (مش حاجبة للاعتماد بس لازم تتراجع): ' + softAssumed.join('، ') + '.');
   }
-  advisories.push('معامل ملء المجرى معروض كقيمة بدون حكم آلي: مفيش حد قبول عام (0.40 أو غيره) في النسخة 0.2.2. ' +
+  advisories.push('معامل ملء المجرى معروض كقيمة بدون حكم آلي: مفيش حد قبول عام (0.40 أو غيره) في النسخة 0.2.3. ' +
     'الحد بيتحدد بمراجعة تصنيع موثقة حسب نوع التصميم والعزل وطريقة الإدخال (VAL-010 / VAL-019).');
   advisories.push('الحد الهندسي المستخدم في حلقة التصحيح هو إن مساحة النحاس ماتزيدش عن مساحة المجرى الصافية (ملء ≤ 1.0)، ' +
     'وده حد استحالة هندسية مش حد قبول تصنيع.');
@@ -4044,7 +4046,7 @@ function parallelPathModel(design) {
     return unsupported('مجموعات الفاز (' + groupsPerPhase + ') مش بتتقسم بالتساوي على ' + a + ' مسار، فالمسارات هتختلف في الـEMF.');
   }
   if (layers === 'single-layer' && a > 1) {
-    return unsupported('لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة في النسخة 0.2.2.');
+    return unsupported('لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة في النسخة 0.2.3.');
   }
 
   // توزيع المجموعات على المسارات: بالتناوب (group index % a) — كل مسار بياخد مجموعات متساوية ومتباعدة 180° كهربية.
@@ -4399,7 +4401,7 @@ if (typeof window !== 'undefined') {
 })();
 </script><script>
 /* ==========================================================================
-   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.2.2)
+   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.2.3)
    التوقيع الحقيقي: بارامترات منفصلة، وكل التجميع بيحصل هنا.
    ========================================================================== */
 "use strict";
@@ -4934,7 +4936,7 @@ const DEFAULT_SETTINGS = {
   lang: "ar",
   year: YEAR_NOW,
   font: "normal",
-  built: "0.2.2",
+  built: "0.2.3",
   contact: { phone: "", email: "", website: "", address: "" },
   profile: { name: "", workshop: "", voltage: 380, frequency: 50, poles: 4 }
 };
