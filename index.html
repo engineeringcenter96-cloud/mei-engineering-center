@@ -16,7 +16,7 @@
 <meta name="color-scheme" content="dark">
 <style>
 /* ==========================================================================
-   MOTOR ENGINEERING INTELLIGENCE — v0.2.3
+   MOTOR ENGINEERING INTELLIGENCE — v0.2.4
    كل الأنماط مضمّنة. لا خطوط ولا مكتبات من الإنترنت.
    ========================================================================== */
 :root{
@@ -589,6 +589,17 @@ body.has-tabbar .main{padding-block-end:86px}
 .topbar.has-back .brand-s{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.01em}
 .topbar.has-back .brand{min-width:0}
 
+/* ---------- المكتبة الهندسية ---------- */
+.lib-card{margin-bottom:10px}
+.lib-card .panel-h{margin-bottom:6px}
+.lib-eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;text-align:left;
+  background:#0b1a29;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-size:14px;margin:8px 0;overflow-x:auto}
+.lib-vars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lib-meta{margin-top:8px}
+.lib-num{font-variant-numeric:tabular-nums}
+.lib-badge{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto}
+.lib-badge .small{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -603,7 +614,7 @@ const I18N = {
   ar: {
     "app.name": "MOTOR ENGINEERING INTELLIGENCE",
     "app.org": "المركز الهندسي للأعمال الكهربائية والتوريدات",
-    "app.ver": "نسخة 0.2.3",
+    "app.ver": "نسخة 0.2.4",
     "app.tagline": "منصة هندسية للمحركات الكهربائية: تصميم اللف، التحليل، التشخيص، والاختبارات.",
     "nav.home": "الرئيسية", "nav.projects": "مشاريعي", "nav.search": "بحث", "nav.settings": "الإعدادات",
     "nav.about": "حول", "nav.profile": "الحساب",
@@ -780,6 +791,33 @@ const I18N = {
     "search.chapters": "الفصول",
     "lib.encyclopedia.title": "الموسوعة الهندسية",
     "lib.encyclopedia.sub": "مراجع ومصطلحات المحركات واللف.",
+    "svc.library.t": "المكتبة الهندسية", "svc.library.d": "معايير ومراجع ومعادلات متحقق منها",
+    "library.title": "المكتبة الهندسية",
+    "library.sub": "معايير ومراجع ومعادلات اتحقق منها سجل بسجل. بيانات وصفية بس، ومفيش حاسبات.",
+    "library.note": "دي بيانات وصفية: رقم وعنوان وإصدار وحالة ورابط رسمي. مفيش هنا نص أي مواصفة ولا جزء منه — المواصفة نفسها تتشرى من الجهة المصدرة، والرابط بيوديك لصفحتها.",
+    "library.counts": "{n} سجلًا",
+    "library.dropped": "الحزمة الأصلية كان فيها 106 معيارًا و31 مرجعًا. اتحقق 8 معايير و20 مرجعًا وشُحنوا هنا، والباقي اتستبعد لخطأ في البيانات (سنة غلط، أو حالة مسحوبة، أو رابط ما يفتحش على المواصفة).",
+    "library.tab.all": "الكل", "library.tab.standards": "المعايير",
+    "library.tab.references": "المراجع", "library.tab.formulas": "المعادلات",
+    "library.search": "ابحث بالرقم أو العنوان أو المؤلف…",
+    "library.empty": "مفيش نتائج مطابقة.",
+    "library.badge": "متحقق",
+    "library.open": "صفحة الجهة المصدرة",
+    "library.number": "الرقم", "library.org": "الجهة", "library.year": "السنة",
+    "library.status": "الحالة", "library.access": "الوصول",
+    "library.authors": "المؤلفون", "library.publisher": "الناشر", "library.edition": "الإصدار",
+    "library.isbn": "ISBN", "library.type": "النوع",
+    "library.eq": "المعادلة", "library.vars": "الرموز", "library.purpose": "الغرض",
+    "library.assume": "الافتراضات", "library.limit": "الحدود", "library.example": "المثال",
+    "library.src": "المصدر: {ref} · صفحة {page}",
+    "library.srcNoPage": "المصدر: {ref} (بلا رقم صفحة)",
+    "library.srcNone": "بلا مرجع مسجل في المكتبة: الصيغة سليمة، والنقص في التوثيق مش في الحساب.",
+    "library.status.Current": "سارية", "library.status.Inactive": "غير نشطة",
+    "library.status.Unknown": "غير معروفة",
+    "library.access.Purchase": "شراء", "library.access.Free Download": "تنزيل مجاني",
+    "library.access.Unknown": "غير معروف",
+    "library.verifiedOn": "اتحقق في {d}",
+    "search.library": "المكتبة",
     "lib.faults.title": "مكتبة الأعطال",
     "lib.faults.sub": "أعطال شائعة وأسبابها وخطوات الفحص.",
     "lib.tests.title": "مكتبة الاختبارات",
@@ -823,7 +861,7 @@ const I18N = {
   en: {
     "app.name": "MOTOR ENGINEERING INTELLIGENCE",
     "app.org": "Engineering Center for Electrical Works & Supplies",
-    "app.ver": "Version 0.2.3",
+    "app.ver": "Version 0.2.4",
     "app.tagline": "An engineering workspace for electric motors: winding design, analysis, diagnosis and tests.",
     "nav.home": "Home", "nav.projects": "Projects", "nav.search": "Search", "nav.settings": "Settings",
     "nav.about": "About", "nav.profile": "Account",
@@ -1000,6 +1038,33 @@ const I18N = {
     "search.chapters": "Chapters",
     "lib.encyclopedia.title": "Engineering encyclopedia",
     "lib.encyclopedia.sub": "Motor and winding references and terms.",
+    "svc.library.t": "Engineering library", "svc.library.d": "Verified standards, references and formulas",
+    "library.title": "Engineering library",
+    "library.sub": "Standards, references and formulas, checked record by record. Metadata only, no calculators.",
+    "library.note": "This is metadata: number, title, edition, status and the official link. No standard text, not even part of one, is stored here — the standard itself is bought from the issuing body, and the link opens its page.",
+    "library.counts": "{n} records",
+    "library.dropped": "The original package held 106 standards and 31 references. 8 standards and 20 references verified and ship here; the rest were dropped for bad data (wrong year, withdrawn status, or a link that does not open the standard).",
+    "library.tab.all": "All", "library.tab.standards": "Standards",
+    "library.tab.references": "References", "library.tab.formulas": "Formulas",
+    "library.search": "Search by number, title or author…",
+    "library.empty": "No matching records.",
+    "library.badge": "Verified",
+    "library.open": "Publisher page",
+    "library.number": "Number", "library.org": "Organisation", "library.year": "Year",
+    "library.status": "Status", "library.access": "Access",
+    "library.authors": "Authors", "library.publisher": "Publisher", "library.edition": "Edition",
+    "library.isbn": "ISBN", "library.type": "Type",
+    "library.eq": "Equation", "library.vars": "Symbols", "library.purpose": "Purpose",
+    "library.assume": "Assumptions", "library.limit": "Limits", "library.example": "Worked example",
+    "library.src": "Source: {ref} · page {page}",
+    "library.srcNoPage": "Source: {ref} (no page number)",
+    "library.srcNone": "No source recorded in the library: the formula is sound, the gap is documentation, not arithmetic.",
+    "library.status.Current": "Current", "library.status.Inactive": "Inactive",
+    "library.status.Unknown": "Unknown",
+    "library.access.Purchase": "Purchase", "library.access.Free Download": "Free download",
+    "library.access.Unknown": "Unknown",
+    "library.verifiedOn": "Verified {d}",
+    "search.library": "Library",
     "lib.faults.title": "Fault library",
     "lib.faults.sub": "Common faults, their causes and inspection steps.",
     "lib.tests.title": "Test library",
@@ -1583,8 +1648,8 @@ const F = {
     hintEn:"Select every symptom you see. The engine ranks faults from symptoms plus measurements."},
   testType: {type:"select", stage:"data", required:true, options:OPT.testType,
     ar:"نوع اختبار العزل", en:"Insulation test",
-    hintAr:"النسخة 0.2.3 بتغطي مقاومة العزل و PI و DAR. الهاي-بوت والنبضات محتاجة جهاز وفني مؤهل.",
-    hintEn:"v0.2.3 covers IR, PI and DAR. Hi-pot and surge need an instrument and a qualified technician."},
+    hintAr:"النسخة 0.2.4 بتغطي مقاومة العزل و PI و DAR. الهاي-بوت والنبضات محتاجة جهاز وفني مؤهل.",
+    hintEn:"v0.2.4 covers IR, PI and DAR. Hi-pot and surge need an instrument and a qualified technician."},
   irWindingType: {type:"select", stage:"data", required:false, options:OPT.irwtype,
     ar:"شكل اللف", en:"Winding form",
     hintAr:"لف عشوائي (سلك ملفوف مباشرة) أو مشكّل — بيغيّر الحد الأدنى لمقاومة العزل.",
@@ -1730,15 +1795,227 @@ function crossMissing(serviceId, data, meas) {
   return out;
 }
 </script>
+<script id="mei-library">
+/* ==========================================================================
+   MEI — Engineering Library (المكتبة الهندسية) — مضمّنة كما هي من library.js
+   بيانات فقط: مفيش حاسبة ومفيش نص مواصفة. أرقام وعناوين وروابط رسمية بس.
+   ========================================================================== */
+(function(){
+"use strict";
+/* ==========================================================================
+   MEI — Engineering Library (المكتبة الهندسية) — بيانات فقط، مفيش حاسبات
+   --------------------------------------------------------------------------
+   المصدر: حزمة electrical-engineering-library 1.0.0 اللي وصلت من المستخدم.
+   التنظيف: كل سجل هنا اتحقق منه على صفحة الجهة المصدرة قبل الشحن.
+   السجلات اللي فيها خطأ اتشالت، ومش موجودة في الملف ده خالص.
+
+   القاعدة الحاكمة: المكتبة محتوى، مش حاسبة. مفيش دالة حساب هنا عن قصد،
+   لأن حاسبات الحزمة الأصلية بتكرر شغل محرك MEI، ومصدرين للحقيقة أسوأ من واحد.
+   ========================================================================== */
+
+const LIBRARY_SCHEMA = '1.0.0';
+const LIBRARY_SOURCE = 'electrical-engineering-library 1.0.0';
+const LIBRARY_CLEANED_ON = '2026-12-21';
+
+/* أعداد الحزمة الأصلية مقابل اللي شحن: الفرق هو اللي اتستبعد، ومكتوب في التقرير بالاسم */
+const LIBRARY_MANIFEST = {
+  standards: 8,
+  references: 20,
+  formulas: 10,
+  packageStandards: 106,
+  packageReferences: 31,
+  packageFormulas: 10,
+  droppedStandards: 98,
+  droppedReferences: 11
+};
+
+/* ---------- المعايير: رقم وعنوان وإصدار وحالة ورابط رسمي. مفيش نص مواصفة. ---------- */
+const STANDARDS = [
+  { id: "STD-001", org: "IEC", number: "IEC 60034-1", title: "Rating and performance", titleAr: "المقننات والأداء", year: 2026,
+    status: "Current", access: "Purchase", url: "https://webstore.ansi.org/preview-pages/IEC/preview_iec60034-1%7Bed15.0%7Den.pdf", verifiedOn: "2026-12-21" },
+  { id: "STD-046", org: "IEC", number: "IEC 60072-1", title: "Dimensions and output series - frames 56 to 400", titleAr: "أبعاد الإطارات وسلسلة القدرات", year: 2022,
+    status: "Current", access: "Purchase", url: "https://webstore.iec.ch/en/publication/67088", verifiedOn: "2026-12-21" },
+  { id: "STD-047", org: "IEC", number: "IEC 60085", title: "Electrical insulation - thermal evaluation and designation", titleAr: "الفئات الحرارية للعزل", year: 2007,
+    status: "Unknown", access: "Purchase", url: "https://webstore.iec.ch/en/publication/666", verifiedOn: "2026-12-21" },
+  { id: "STD-048", org: "IEC", number: "IEC 60947-4-1", title: "Low-voltage switchgear and controlgear - Part 4-1: Contactors and motor-starters - Electromechanical contactors and motor-starters", titleAr: "الكونتاكتورات وبادئات المحركات", year: 2023,
+    status: "Current", access: "Purchase", url: "https://webstore.iec.ch/en/publication/74487", verifiedOn: "2026-12-21" },
+  { id: "STD-082", org: "IEEE", number: "IEEE 112", title: "Test Procedure for Polyphase Induction Motors and Generators", titleAr: "اختبار محركات ومولدات الحث متعددة الأوجه", year: 2017,
+    status: "Current", access: "Purchase", url: "https://standards.ieee.org/ieee/112/4807/", verifiedOn: "2026-12-21" },
+  { id: "STD-083", org: "IEEE", number: "IEEE 1068", title: "Repair and Rewinding of AC Electric Motors (Petroleum, Chemical, Process)", titleAr: "إصلاح وإعادة لف محركات AC في الصناعات البترولية والكيماوية", year: 2015,
+    status: "Inactive", access: "Purchase", url: "https://standards.ieee.org/ieee/1068/5899/", verifiedOn: "2026-12-21" },
+  { id: "STD-097", org: "EASA", number: "ANSI/EASA AR100", title: "Recommended Practice for the Repair of Rotating Electrical Apparatus", titleAr: "الممارسة الموصى بها لإصلاح الآلات الكهربائية الدوارة", year: 2025,
+    status: "Current", access: "Free Download", url: "https://easa.com/ansi/ansieasa-standard-ar100-2025-recommended-practice-for-the-repair-of-rotating-electrical-apparatus", verifiedOn: "2026-12-21" },
+  { id: "STD-098", org: "ISO", number: "ISO 21940-11", title: "Rotor balancing - rigid rotors: procedures and tolerances", titleAr: "اتزان الدوارات الصلبة والتفاوتات", year: 2016,
+    status: "Current", access: "Purchase", url: "https://www.iso.org/standard/54074.html", verifiedOn: "2026-12-21" },
+];
+
+/* ---------- المراجع: 19 مؤكد + REF-011 بـISBN مؤكد من الناشر ---------- */
+const REFERENCES = [
+  { id: "REF-002", title: "Introduction to AC Machine Design", titleAr: "مقدمة في تصميم آلات التيار المتردد", authors: "Thomas A. Lipo", publisher: "Wiley-IEEE Press", edition: null,
+    year: 2017, isbn: "9781119352167", type: "Book", access: "Purchase", url: "https://www.wiley-vch.de/en/areas-interest/engineering/electrical-electronics-engineering-10ee/power-electronics-10eei/introduction-to-ac-machine-design-978-1-119-35216-7", verifiedOn: "2026-12-21" },
+  { id: "REF-004", title: "Design Studies in Electric Machines", titleAr: "دراسات تصميم الآلات الكهربائية", authors: "J.R. Hendershot; T.J.E. Miller", publisher: "Motor Design Books LLC", edition: null,
+    year: 2022, isbn: "9780984068746", type: "Book", access: "Purchase", url: "https://blackwells.co.uk/bookshop/product/Design-Studies-in-Electric-Machines-by-J-R-Hendershot-T-J-E-Miller/9780984068746", verifiedOn: "2026-12-21" },
+  { id: "REF-007", title: "Fitzgerald & Kingsley's Electric Machinery", titleAr: "الآلات الكهربائية - فيتزجيرالد وكنجزلي", authors: "Stephen D. Umans", publisher: "McGraw-Hill", edition: "7",
+    year: 2014, isbn: "9780073380469", type: "Book", access: "Purchase", url: "https://www.mheducation.com/highered/product/Fitzgerald-and-Kingsleys-Electric-Machinery-Umans.html", verifiedOn: "2026-12-21" },
+  { id: "REF-009", title: "Electrical Insulation for Rotating Machines: Design, Evaluation, Aging, Testing, and Repair", titleAr: "العزل الكهربائي للآلات الدوارة", authors: "Stone; Culbert; Boulter; Dhirani", publisher: "Wiley-IEEE Press", edition: "2",
+    year: 2014, isbn: "9781118057063", type: "Book", access: "Purchase", url: "https://www.wiley-vch.de/de/fachgebiete/ingenieurwesen/electrical-insulation-for-rotating-machines-978-1-118-05706-3", verifiedOn: "2026-12-21" },
+  { id: "REF-010", title: "Condition Monitoring of Rotating Electrical Machines", titleAr: "مراقبة حالة الآلات الكهربائية الدوارة", authors: "Tavner; Ran; Crabtree", publisher: "IET", edition: "3",
+    year: 2020, isbn: "9781785618659", type: "Book", access: "Purchase", url: "https://shop.theiet.org/condition-monitoring-of-rotating-electrical-machines-3rd-edition", verifiedOn: "2026-12-21" },
+  { id: "REF-011", title: "Transformer Engineering: Design, Technology, and Diagnostics", titleAr: "هندسة المحولات", authors: "S.V. Kulkarni; S.A. Khaparde", publisher: "CRC Press", edition: "2",
+    year: 2013, isbn: "9781439853771", type: "Book", access: "Purchase", url: "https://www.taylorfrancis.com/books/mono/10.1201/b13011/transformer-engineering-kulkarni-khaparde", verifiedOn: "2026-12-21" },
+  { id: "REF-012", title: "Electric Motor Repair", titleAr: "إصلاح المحركات الكهربائية", authors: "Robert Rosenberg; August Hand; Milton Rosenstein", publisher: "Holt, Rinehart and Winston", edition: "3",
+    year: 1987, isbn: "9780030595844", type: "Book", access: "Unknown", url: "https://blackwells.co.uk/bookshop/product/Electric-Motor-Repair-by-Robert-Rosenberg-August-Hand-Milton-Rosenstein/9780030595844", verifiedOn: "2026-12-21" },
+  { id: "REF-015", title: "Introduction to Electric Power Systems - 9.2 Winding Inductance Calculation", titleAr: "مقدمة أنظمة القوى: معاملات اللف", authors: "Kirtley", publisher: "Engineering LibreTexts", edition: null,
+    year: null, isbn: null, type: "Course", access: "Free Download", url: "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electro-Optics/Introduction_to_Electric_Power_Systems_(Kirtley)/09:_Synchronous_machine_and_winding_models/9.02:_Winding_Inductance_Calculation", verifiedOn: "2026-12-21" },
+  { id: "REF-016", title: "Windings of Electrical Machines (chapter 2 handout)", titleAr: "لفائف الآلات الكهربائية (مذكرة الفصل الثاني)", authors: "Pyrhönen; Jokinen; Hrabovcová", publisher: "NTHU OpenCourseWare", edition: null,
+    year: null, isbn: null, type: "Course", access: "Unknown", url: "https://ocw.nthu.edu.tw/ocw/upload/124/news/[%E9%9B%BB%E5%8B%95%E6%A9%9F%E6%A2%B0L15%E8%A3%9C%E5%85%85%E6%95%99%E6%9D%90]MU_J.%20Pyrh%C3%B6nen_WINDINGS%20OF%20ELECTRICAL%20MACHINES.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-017", title: "Lesson 12a: Three-Phase Induction Motors (ET332b)", titleAr: "محاضرة محركات الحث ثلاثية الأوجه", authors: null, publisher: "Southern Illinois University", edition: null,
+    year: 2016, isbn: null, type: "Course", access: "Free Download", url: "https://engr.siu.edu/staff/spezia/Web332b/Lecture%20Notes/Lesson%2012a_et332b.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-022", title: "Improving Motor and Drive System Performance: A Sourcebook for Industry", titleAr: "كتاب مرجعي لتحسين أداء أنظمة المحركات", authors: null, publisher: "U.S. Department of Energy", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://www.energy.gov/sites/prod/files/2014/04/f15/amo_motors_sourcebook_web.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-023", title: "Continuous Energy Improvement in Motor Driven Systems", titleAr: "التحسين المستمر لطاقة الأنظمة المدارة بمحركات", authors: null, publisher: "U.S. Department of Energy", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://www.energy.gov/sites/prod/files/2014/04/f15/amo_motors_guidebook_web.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-024", title: "Service Center Evaluation Guide", titleAr: "دليل تقييم ورش إصلاح المحركات", authors: null, publisher: "U.S. Department of Energy", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://www.energy.gov/sites/prod/files/2014/04/f15/evaluate_motors.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-025", title: "Selected Bibliography on Electric Motor Repair", titleAr: "ببليوجرافيا مختارة لإصلاح المحركات", authors: null, publisher: "U.S. Department of Energy", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://www.energy.gov/sites/prod/files/2014/04/f15/biblio_motors.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-026", title: "W22Xdb Flameproof Motors - Installation, Operation and Maintenance Manual", titleAr: "دليل محركات WEG المقاومة للانفجار", authors: null, publisher: "WEG", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://static.weg.net/medias/downloadcenter/haa/h3e/WEG-w22xd-flameproof-motors-installation-operation-and-maintenance-manual-13564560-manual-english-web.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-027", title: "Squirrel cage motors Ex, M line, horizontal - IOM manual", titleAr: "دليل WEG لمحركات M الأفقية", authors: null, publisher: "WEG", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://static.weg.net/medias/downloadcenter/he3/he6/WEG-three-phase-induction-motors-used-in-explosive-atmospheres-low-and-high-voltage-m-line-squirrel-cage-rotor-horizontal-12352463-manual-english-dc.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-028", title: "Squirrel cage motors Ex, M line, vertical - IOM manual", titleAr: "دليل WEG لمحركات M الرأسية", authors: null, publisher: "WEG", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://static.weg.net/medias/downloadcenter/hac/h17/WEG-three-phase-induction-motors-used-in-explosive-atmospheres-low-and-high-voltage-m-line-squirrel-cage-rotor-vertical-12352529-manual-english.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-029", title: "A guide to preventing failure: Motors don't just fail...do they?", titleAr: "دليل ABB لمنع أعطال المحركات", authors: null, publisher: "ABB", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://new.abb.com/docs/librariesprovider53/about-downloads/motors-ebook.pdf?sfvrsn=2", verifiedOn: "2026-12-21" },
+  { id: "REF-030", title: "ABB Low voltage motor manual", titleAr: "دليل ABB لمحركات الجهد المنخفض", authors: null, publisher: "ABB", edition: null,
+    year: 2009, isbn: null, type: "Manual", access: "Unknown", url: "https://docs.rs-online.com/6952/0900766b81294de7.pdf", verifiedOn: "2026-12-21" },
+  { id: "REF-031", title: "Rolling bearings and seals in electric motors and generators", titleAr: "رولمان البلي وموانع التسرب في المحركات والمولدات", authors: null, publisher: "SKF", edition: null,
+    year: null, isbn: null, type: "Manual", access: "Free Download", url: "https://cdn.skfmediahub.skf.com/api/public/0901d196802b0348/pdf_preview_medium/0901d196802b0348_pdf_preview_medium.pdf", verifiedOn: "2026-12-21" },
+];
+
+/* ---------- المعادلات: الرياضيات زي ما هي، والاستشهادات بعد تنقية الكاذب منها ----------
+   source = null معناها: المعادلة صحيحة ومفيش لها مصدر مسجل، وده بيظهر للمستخدم
+   كنقص توثيق، مش كشك في الحساب. */
+const FORMULAS = [
+  { id: "F-SYNC", nameAr: "السرعة التزامنية", nameEn: "Synchronous speed", eq: "ns = 120 f / P", purposeAr: "سرعة المجال الدوار",
+    vars: [["f", "Hz"], ["P", "عدد الأقطاب"], ["ns", "rpm"]],
+    assumptions: "تغذية جيبية", limits: "ليست سرعة العمود في محرك الحث",
+    example: { text: "50 Hz, P=4 => 1500 rpm", value: 1500 },
+    source: { ref: "REF-017", page: null, eq: null }, verifiedOn: "2026-12-21" },
+  { id: "F-SLIP", nameAr: "الانزلاق", nameEn: "Slip", eq: "s = (ns - n) / ns", purposeAr: "فرق سرعة العضو الدوار",
+    vars: [["ns", "rpm"], ["n", "rpm"]],
+    assumptions: "تشغيل كمحرك", limits: "لمحركات الحث فقط",
+    example: { text: "ns=1500, n=1440 => 0.04", value: 0.04 },
+    source: { ref: "REF-017", page: null, eq: null }, verifiedOn: "2026-12-21" },
+  { id: "F-Q", nameAr: "المجاري لكل قطب لكل وجه", nameEn: "Slots per pole per phase", eq: "q = Q / (2 p m)", purposeAr: "توزيع المجاري",
+    vars: [["Q", "المجاري"], ["p", "أزواج الأقطاب"], ["m", "الأوجه"]],
+    assumptions: "توزيع متماثل", limits: "q الكسري يحتاج تحليلًا آخر",
+    example: { text: "Q=24, 2p=4, m=3 => 2", value: 2 },
+    source: { ref: "REF-016", page: "2.8", eq: "2.5" }, verifiedOn: "2026-12-21" },
+  { id: "F-KD", nameAr: "معامل التوزيع", nameEn: "Distribution factor", eq: "kd = 0.5 / (q sin(30/q deg))", purposeAr: "أثر توزيع الملفات",
+    vars: [["q", "عدد صحيح"]],
+    assumptions: "ثلاثة أوجه، التوافقية الأساسية", limits: "q صحيح فقط",
+    example: { text: "q=2 => 0.966", value: 0.966 },
+    source: { ref: "REF-016", page: "2.21", eq: "2.26" }, verifiedOn: "2026-12-21" },
+  { id: "F-KP", nameAr: "معامل الخطوة", nameEn: "Pitch factor", eq: "kp = sin((y/yQ) 90 deg)", purposeAr: "أثر تقصير الخطوة",
+    vars: [["y", "الخطوة بعدد المجاري"], ["yQ", "الخطوة القطبية = Q/2p"]],
+    assumptions: "التوافقية الأساسية", limits: "لا تنطبق كما هي على إزاحة أضلاع الملفات داخل المجرى",
+    example: { text: "y=5, yQ=6 => 0.966", value: 0.966 },
+    source: null, verifiedOn: "2026-12-21" },
+  { id: "F-KW", nameAr: "معامل اللف", nameEn: "Winding factor", eq: "kw = kd * kp", purposeAr: "المعامل الكلي",
+    vars: [["kd", "-"], ["kp", "-"]],
+    assumptions: "بدون ميل (skew)", limits: "التوافقية الأساسية",
+    example: { text: "Q=24, 2p=4, y=5 => 0.933", value: 0.933 },
+    source: { ref: "REF-016", page: "2.19", eq: "2.19" }, verifiedOn: "2026-12-21" },
+  { id: "F-FLUX", nameAr: "فيض القطب", nameEn: "Flux per pole", eq: "phi = (2/pi) B (pi D / P) l", purposeAr: "فيض القطب من أبعاد القلب",
+    vars: [["B", "T ذروة الأساسية بالثغرة"], ["D", "m قطر التجويف"], ["l", "m الطول الفعال"], ["P", "الأقطاب"]],
+    assumptions: "توزيع جيبي", limits: "B افتراض تصميمي يحدده المهندس",
+    example: { text: "Ex. 2.7: D=0.30, l=0.5, P=4, B=0.8 => 0.060 Wb", value: 0.06 },
+    source: { ref: "REF-016", page: "2.21", eq: "2.7" }, verifiedOn: "2026-12-21" },
+  { id: "F-TURNS", nameAr: "عدد لفات الوجه التقديري", nameEn: "Turns in series per phase", eq: "N = E / (4.443 f kw phi)", purposeAr: "تقدير لفات الوجه عند فقد بيانات اللف",
+    vars: [["E", "V جهد الوجه rms"], ["f", "Hz"], ["kw", "-"], ["phi", "Wb"]],
+    assumptions: "E يساوي تقريبًا جهد الوجه المطبق", limits: "تقدير أولي، لا يصلح للتنفيذ دون مراجعة واختبار",
+    example: { text: "Ex. 2.7: N=18, kw=0.96 => E≈230 V", value: 17.98 },
+    source: { ref: "REF-016", page: "2.21", eq: "2.7" }, verifiedOn: "2026-12-21" },
+  { id: "F-TORQUE", nameAr: "العزم من القدرة", nameEn: "Torque from power", eq: "T = P / (2 pi n / 60)", purposeAr: "العزم على العمود",
+    vars: [["P", "W"], ["n", "rpm"]],
+    assumptions: "حالة مستقرة", limits: "P قدرة العمود",
+    example: { text: "1500 W, 1440 rpm => 9.95 N.m", value: 9.947 },
+    source: null, verifiedOn: "2026-12-21" },
+  { id: "F-R", nameAr: "مقاومة موصل نحاس", nameEn: "Conductor resistance", eq: "R = rho20 (1+a(T-20)) L / A", purposeAr: "مقارنة المقاومة المقاسة بالمحسوبة",
+    vars: [["rho20", "1/58 ohm.mm2/m"], ["a", "0.00393 /K"], ["L", "m"], ["A", "mm2"]],
+    assumptions: "نحاس ملدن قياسي", limits: "الثوابت نحاس قياسي: ρ20 = 1/58 أوم·مم²/م، α = 0.00393/كلفن. الصيغة نفسها بلا مرجع مسجل في المكتبة.",
+    example: { text: "L=100, A=1, 20C => 1.724 ohm", value: 1.724 },
+    source: null, verifiedOn: "2026-12-21" },
+];
+
+const LIBRARY = {
+  schema: LIBRARY_SCHEMA,
+  source: LIBRARY_SOURCE,
+  cleanedOn: LIBRARY_CLEANED_ON,
+  manifest: LIBRARY_MANIFEST,
+  standards: STANDARDS,
+  references: REFERENCES,
+  formulas: FORMULAS
+};
+
+/* ---------- تطبيع عربي للبحث: تشكيل وألف ويا وتاء مربوطة وأرقام هندية ---------- */
+function libNorm(s) {
+  return String(s == null ? "" : s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+    .replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647")
+    .replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064A")
+    .replace(/[\u0660-\u0669]/g, function (d) { return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)); })
+    .replace(/\s+/g, " ").trim();
+}
+
+function libHaystack(kind, r) {
+  if (kind === "standards") {
+    return libNorm([r.id, r.org, r.number, r.title, r.titleAr, r.year, r.status].join(" "));
+  }
+  if (kind === "references") {
+    return libNorm([r.id, r.title, r.titleAr, r.authors, r.publisher, r.year, r.isbn, r.type].join(" "));
+  }
+  return libNorm([r.id, r.nameAr, r.nameEn, r.eq, r.purposeAr, r.assumptions, r.limits,
+    r.example.text, (r.source ? r.source.ref : "")].join(" "));
+}
+
+function libraryCounts() {
+  return { standards: STANDARDS.length, references: REFERENCES.length, formulas: FORMULAS.length };
+}
+
+/* كل كلمة في الاستعلام لازم تكون موجودة (AND). الاستعلام الفاضي بيرجّع الكل. */
+function librarySearch(q, kind) {
+  var tokens = libNorm(q).split(" ").filter(Boolean);
+  var groups = [];
+  if (!kind || kind === "all" || kind === "standards") groups.push(["standards", STANDARDS]);
+  if (!kind || kind === "all" || kind === "references") groups.push(["references", REFERENCES]);
+  if (!kind || kind === "all" || kind === "formulas") groups.push(["formulas", FORMULAS]);
+  var out = [];
+  groups.forEach(function (g) {
+    g[1].forEach(function (r) {
+      var hay = libHaystack(g[0], r);
+      var hit = tokens.every(function (t) { return hay.indexOf(t) >= 0; });
+      if (hit) out.push({ kind: g[0], rec: r });
+    });
+  });
+  return out;
+}
+
+
+window.MEI_LIB = { data: LIBRARY, search: librarySearch, counts: libraryCounts, norm: libNorm };
+})();
+</script>
 <script id="mei-engine">
 /* ==========================================================================
-   MEI — Engineering Winding Design Engine v0.2.3 (المحرك الحقيقي، مضمّن كما وصل)
+   MEI — Engineering Winding Design Engine v0.2.4 (المحرك الحقيقي، مضمّن كما وصل)
    ES module أصلي → ملفوف في IIFE عشان window.MEI يشتغل من ملف واحد أوفلاين.
    ========================================================================== */
 (function(){
 "use strict";
 /**
- * MEI — Engineering Winding Design Engine  (v0.2.3)
+ * MEI — Engineering Winding Design Engine  (v0.2.4)
  * محرك التصميم الهندسي للف اللفات — المحركات الحثية ثلاثية الأوجه
  *
  * وحدة خالصة (pure): لا I/O، لا مؤقتات، لا حالة مشتركة، لا مكتبات خارجية.
@@ -1750,7 +2027,7 @@ function crossMissing(serviceId, data, meas) {
  * لا شيء هنا يثبت أن ملفاً فعلياً صالح للتشغيل. الاختبار الفعلي مسؤولية فني مؤهل.
  */
 
-const ENGINE_VERSION = '0.2.3';
+const ENGINE_VERSION = '0.2.4';
 const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
 
 /**
@@ -1761,10 +2038,14 @@ const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
  * 0.2.2 — إقرار الأبعاد بقى مسار احتياطي معلن كأضعف (بدون تحقق آلي)، والنسخة اتوحّدت في كل النصوص.
  * 0.2.3 — إصلاح ثغرة في توحيد النسخة: نصوص الواجهة (app.ver) كانت لسه بتقول 0.1.
  *         اتضاف اختبار بيرفض أي نص إصدار ما يطابقش ENGINE_VERSION.
+ * 0.2.4 — المكتبة الهندسية: معايير ومراجع ومعادلات متحقق منها، بيانات وصفية فقط
+ *         وبلا أي حاسبة (حاسبات الحزمة الأصلية مرفوضة عشان ما تبقى مصدر تاني للحقيقة).
+ *         مفيش معادلة تصميم اتغيرت، والمسارات المتوازية لسه معطّلة.
  */
 const ENGINE_REVISION_NOTE_AR =
-  '0.2.3: بوابة مساحة المجرى بتفحص أبعاد المجرى نفسها، والإقرار مسار احتياطي أضعف ومعلن، ' +
-  'مسارات متوازية معطّلة، تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.';
+  '0.2.4: بوابة مساحة المجرى بتفحص أبعاد المجرى نفسها، والإقرار مسار احتياطي أضعف ومعلن، ' +
+  'مسارات متوازية معطّلة، تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية، '
+  'والمكتبة الهندسية اتضافت كبيانات متحقق منها بلا حاسبات.';
 
 const SAFETY_WARNING =
   'تحذير سلامة: أي إجراء كهربائي هنا قراءة وفحص بصري فقط لحد ما فني مؤهل يعتمده. ' +
@@ -1840,7 +2121,7 @@ function mod(a, n) {
 const FEATURES = {
   parallelPaths: false,
   parallelPathsDisabledReasonAr:
-    'المسارات المتوازية معطّلة في النسخة 0.2.3. النموذج الحسابي للفروع مبني ومُختبر، ' +
+    'المسارات المتوازية معطّلة في النسخة 0.2.4. النموذج الحسابي للفروع مبني ومُختبر، ' +
     'لكن توزيع المجموعات على المسارات وتقاسم التيار والتوصيل الفيزيائي محتاج اعتماد مهندس مختص ' +
     'قبل ما يطلع منه تصميم نهائي. استخدم مسار واحد (series) دلوقتي.',
 };
@@ -2444,7 +2725,7 @@ function designWinding(input) {
         ...warnings,
         `q = ${roundTo(q, 3)} (مجرى/قطب/فاز): لازم يكون عدد صحيح ≥ 2 لِلفّ ثلاثي الأوجه منتظم. ` +
           `العدد ده مش بيطلع صحيح — يعني المجاري ${Z} مش مناسبة لـ${poles} قطب بلفّة عددية صحيحة. ` +
-          'الحل: تأكيد عدد المجاري والقطب من الحديد نفسه، أو استخدام لفّة كسرية (بره نطاق النسخة 0.2.3).',
+          'الحل: تأكيد عدد المجاري والقطب من الحديد نفسه، أو استخدام لفّة كسرية (بره نطاق النسخة 0.2.4).',
       ],
     };
   }
@@ -3368,7 +3649,7 @@ function insulationTestGuidance(motorData, testType) {
   const t = String(testType || 'ir1').toLowerCase();
   if (!SUPPORTED_TESTS.includes(t)) {
     throw new MEIError('E_INPUT',
-      `نوع الاختبار «${testType}» غير مدعوم في النسخة 0.2.3. المتاح: ${SUPPORTED_TESTS.join(' / ')}. ` +
+      `نوع الاختبار «${testType}» غير مدعوم في النسخة 0.2.4. المتاح: ${SUPPORTED_TESTS.join(' / ')}. ` +
       'اختبار النبضات (surge) والهاي-بوت محتاجين جهاز وفني مؤهل ومش جزء من الموديول.', { testType });
   }
 
@@ -3910,7 +4191,7 @@ function computeApproval(args) {
   if (softAssumed.length) {
     advisories.push('قيم افترضها المحرك ومسجّلة كتقديرية (مش حاجبة للاعتماد بس لازم تتراجع): ' + softAssumed.join('، ') + '.');
   }
-  advisories.push('معامل ملء المجرى معروض كقيمة بدون حكم آلي: مفيش حد قبول عام (0.40 أو غيره) في النسخة 0.2.3. ' +
+  advisories.push('معامل ملء المجرى معروض كقيمة بدون حكم آلي: مفيش حد قبول عام (0.40 أو غيره) في النسخة 0.2.4. ' +
     'الحد بيتحدد بمراجعة تصنيع موثقة حسب نوع التصميم والعزل وطريقة الإدخال (VAL-010 / VAL-019).');
   advisories.push('الحد الهندسي المستخدم في حلقة التصحيح هو إن مساحة النحاس ماتزيدش عن مساحة المجرى الصافية (ملء ≤ 1.0)، ' +
     'وده حد استحالة هندسية مش حد قبول تصنيع.');
@@ -4046,7 +4327,7 @@ function parallelPathModel(design) {
     return unsupported('مجموعات الفاز (' + groupsPerPhase + ') مش بتتقسم بالتساوي على ' + a + ' مسار، فالمسارات هتختلف في الـEMF.');
   }
   if (layers === 'single-layer' && a > 1) {
-    return unsupported('لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة في النسخة 0.2.3.');
+    return unsupported('لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة في النسخة 0.2.4.');
   }
 
   // توزيع المجموعات على المسارات: بالتناوب (group index % a) — كل مسار بياخد مجموعات متساوية ومتباعدة 180° كهربية.
@@ -4401,7 +4682,7 @@ if (typeof window !== 'undefined') {
 })();
 </script><script>
 /* ==========================================================================
-   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.2.3)
+   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.2.4)
    التوقيع الحقيقي: بارامترات منفصلة، وكل التجميع بيحصل هنا.
    ========================================================================== */
 "use strict";
@@ -4936,7 +5217,7 @@ const DEFAULT_SETTINGS = {
   lang: "ar",
   year: YEAR_NOW,
   font: "normal",
-  built: "0.2.3",
+  built: "0.2.4",
   contact: { phone: "", email: "", website: "", address: "" },
   profile: { name: "", workshop: "", voltage: 380, frequency: 50, poles: 4 }
 };
@@ -5167,6 +5448,7 @@ function render() {
     case "profile": main = viewProfile(); break;
     case "about": main = viewAbout(); break;
     case "lib": main = viewLib(r.a); break;
+    case "library": main = viewLibrary(r); break;
     case "enc": main = viewEnc(r); break;
     case "report": main = viewReport(r.a); break;
     default: main = '<div class="wrap"><div class="empty"><h3>404</h3><p>' + esc(t("common.na")) +
@@ -5255,6 +5537,7 @@ const HOME_CARDS = [
   { key: "diagnosis", icon: "diag", to: "#/flow/diagnosis/2", flow: true },
   { key: "tests", icon: "bolt", to: "#/flow/tests/2", flow: true },
   { key: "encyclopedia", icon: "book", to: "#/lib/encyclopedia" },
+  { key: "library", icon: "book", to: "#/library" },
   { key: "projects", icon: "folder", to: "#/projects" },
   { key: "education", icon: "edu", to: "#/lib/education" },
   { key: "search", icon: "search", to: "#/search" }
@@ -6323,6 +6606,152 @@ ACTIONS["enc-sec"] = function (el) {
 </script>
 <script>
 /* ==========================================================================
+   9.5) المكتبة الهندسية — معايير ومراجع ومعادلات متحقق منها
+   بيانات وصفية فقط: مفيش نص مواصفة، ومفيش حاسبة. الحساب مكانه محرك MEI.
+   البيانات نفسها في library.js (مضمّنة فوق في بلوك mei-library) — مصدر واحد.
+   ========================================================================== */
+"use strict";
+
+var LIBQ = { q: "", tab: "all" };
+
+function libData() {
+  return (typeof window !== "undefined" && window.MEI_LIB) ? window.MEI_LIB.data : null;
+}
+function libLabel(prefix, v) {
+  var k = prefix + v;
+  var s = t(k);
+  return s === k ? String(v == null ? "" : v) : s;
+}
+function libRow(k, v) {
+  if (v === null || v === undefined || v === "") return "";
+  return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v">' + v + "</span></div>";
+}
+function libLink(url) {
+  return '<div class="btnrow" style="margin-top:10px"><a class="btn btn-sm btn-ghost" href="' + esc(url) +
+    '" target="_blank" rel="noopener noreferrer">' + svg("doc") + " " + esc(t("library.open")) + "</a></div>";
+}
+function libBadge(rec) {
+  return '<span class="lib-badge"><span class="badge ok">' + esc(t("library.badge")) + "</span>" +
+    '<span class="small faint">' + esc(t("library.verifiedOn", { d: rec.verifiedOn })) + "</span></span>";
+}
+
+/* ---------- كارت معيار ---------- */
+function libCardStd(r) {
+  return '<div class="panel lib-card" data-lib="standards" data-id="' + esc(r.id) + '">' +
+    '<div class="panel-h"><h2 class="lib-num" dir="ltr" style="text-align:start;margin:0">' + esc(r.number) +
+    "</h2>" + libBadge(r) + "</div>" +
+    '<div dir="ltr" style="text-align:start;font-size:13px;color:var(--muted);margin-bottom:6px">' +
+    esc(r.title) + "</div>" +
+    (r.titleAr ? '<div style="margin-bottom:8px">' + esc(r.titleAr) + "</div>" : "") +
+    libRow(t("library.org"), esc(r.org)) +
+    libRow(t("library.year"), esc(String(r.year))) +
+    libRow(t("library.status"), esc(libLabel("library.status.", r.status))) +
+    libRow(t("library.access"), esc(libLabel("library.access.", r.access))) +
+    libLink(r.url) + "</div>";
+}
+
+/* ---------- كارت مرجع ---------- */
+function libCardRef(r) {
+  var ed = r.edition ? t("library.edition") + " " + r.edition : "";
+  var yr = r.year ? String(r.year) : "";
+  var edYr = [ed, yr].filter(Boolean).join(" · ");
+  return '<div class="panel lib-card" data-lib="references" data-id="' + esc(r.id) + '">' +
+    '<div class="panel-h"><h2 style="margin:0">' + esc(r.titleAr || r.title) + "</h2>" + libBadge(r) + "</div>" +
+    '<div dir="ltr" style="text-align:start;font-size:13px;color:var(--muted);margin-bottom:8px">' +
+    esc(r.title) + "</div>" +
+    libRow(t("library.authors"), esc(r.authors || "—")) +
+    libRow(t("library.publisher"), esc(r.publisher)) +
+    libRow(t("library.edition"), esc(edYr || "—")) +
+    libRow(t("library.isbn"), '<span dir="ltr" class="lib-num">' + esc(r.isbn || "—") + "</span>") +
+    libRow(t("library.type"), esc(r.type)) +
+    libRow(t("library.access"), esc(libLabel("library.access.", r.access))) +
+    libLink(r.url) + "</div>";
+}
+
+/* ---------- كارت معادلة ---------- */
+function libCardF(r) {
+  var src;
+  if (!r.source) {
+    src = '<div class="note" style="margin:10px 0 0">' + esc(t("library.srcNone")) + "</div>";
+  } else if (!r.source.page) {
+    src = '<div class="small muted">' + esc(t("library.srcNoPage", { ref: r.source.ref })) + "</div>";
+  } else {
+    src = '<div class="small muted">' + esc(t("library.src", { ref: r.source.ref, page: r.source.page })) +
+      (r.source.eq ? " · " + esc(r.source.eq) : "") + "</div>";
+  }
+  var vars = (r.vars || []).map(function (v) {
+    return '<span class="badge">' + esc(v[0]) + " · " + esc(v[1]) + "</span>";
+  }).join("");
+  return '<div class="panel lib-card" data-lib="formulas" data-id="' + esc(r.id) + '">' +
+    '<div class="panel-h"><h2 style="margin:0">' + esc(r.nameAr) + "</h2>" + libBadge(r) + "</div>" +
+    '<div class="small muted" style="margin-bottom:6px">' + esc(r.nameEn) + "</div>" +
+    '<div class="lib-eq">' + esc(r.eq) + "</div>" +
+    '<div class="lib-vars">' + vars + "</div>" +
+    libRow(t("library.purpose"), esc(r.purposeAr)) +
+    libRow(t("library.assume"), esc(r.assumptions)) +
+    libRow(t("library.limit"), esc(r.limits)) +
+    libRow(t("library.example"), '<span dir="ltr" style="text-align:start">' + esc(r.example.text) + "</span>") +
+    src + "</div>";
+}
+
+/* ---------- القائمة ---------- */
+function libListHTML() {
+  var L = libData();
+  if (!L || typeof window.MEI_LIB.search !== "function") {
+    return '<div class="empty"><p class="small">' + esc(t("library.empty")) + "</p></div>";
+  }
+  var hits = window.MEI_LIB.search(LIBQ.q, LIBQ.tab);
+  if (!hits.length) {
+    return '<div class="empty"><h3>' + esc(t("library.empty")) + "</h3></div>";
+  }
+  return '<div class="small muted" style="margin:4px 0 10px">' +
+    esc(t("library.counts", { n: hits.length })) + "</div>" +
+    hits.map(function (h) {
+      return h.kind === "standards" ? libCardStd(h.rec)
+        : h.kind === "references" ? libCardRef(h.rec) : libCardF(h.rec);
+    }).join("");
+}
+
+function viewLibrary(r) {
+  var tab = (r && r.a) || "all";
+  if (["all", "standards", "references", "formulas"].indexOf(tab) < 0) tab = "all";
+  LIBQ.tab = tab;
+  var tabs = [["all", "library.tab.all"], ["standards", "library.tab.standards"],
+    ["references", "library.tab.references"], ["formulas", "library.tab.formulas"]];
+  return '<div class="wrap screen">' +
+    '<div class="sect-head"><div><h1>' + esc(t("library.title")) + '</h1><p class="sub">' +
+    esc(t("library.sub")) + "</p></div></div>" +
+    '<div class="note">' + esc(t("library.note")) + "</div>" +
+    '<div class="searchbar"><span class="si">' + svg("search") + "</span>" +
+    '<input type="text" id="lib-input" value="' + esc(LIBQ.q) + '" placeholder="' +
+    esc(t("library.search")) + '" autocomplete="off"></div>' +
+    '<div class="chips">' + tabs.map(function (x) {
+      return '<button class="chip' + (tab === x[0] ? " on" : "") + '" data-act="lib-tab" data-k="' + x[0] + '">' +
+        esc(t(x[1])) + "</button>";
+    }).join("") + "</div>" +
+    '<div id="lib-list">' + libListHTML() + "</div>" +
+    '<div class="note" style="margin-top:14px">' + esc(t("library.dropped")) + "</div>" +
+    "</div>";
+}
+
+/* ---------- البحث الشامل بيشوف المكتبة كمان ---------- */
+function libSearchHits(nq, hits) {
+  var L = libData();
+  if (!L || typeof window.MEI_LIB.search !== "function") return;
+  window.MEI_LIB.search(nq, "all").forEach(function (h) {
+    var rec = h.rec;
+    var title = h.kind === "standards" ? rec.number + " — " + (rec.titleAr || rec.title)
+      : h.kind === "references" ? (rec.titleAr || rec.title) : rec.nameAr;
+    var sub = h.kind === "standards" ? rec.title
+      : h.kind === "references" ? (rec.authors || rec.publisher) : rec.eq;
+    hits.push({ kind: "library", id: rec.id, title: title, sub: sub, libKind: h.kind });
+  });
+}
+
+ACTIONS["lib-tab"] = function (el) { go("#/library/" + el.getAttribute("data-k")); };
+</script>
+<script>
+/* ==========================================================================
    10) الشاشات: المشاريع، البحث، الإعدادات، الحساب، حول
    ========================================================================== */
 "use strict";
@@ -6391,6 +6820,7 @@ function searchHits(q) {
     }
   });
   if (typeof encSearchHits === "function") encSearchHits(nq, hits);
+  if (typeof libSearchHits === "function") libSearchHits(nq, hits);
   return hits;
 }
 function searchResultsHTML(q) {
@@ -6401,21 +6831,23 @@ function searchResultsHTML(q) {
   if (!shown.length) return '<div class="empty"><h3>' + esc(t("search.empty")) + '</h3><p class="small">' +
     esc(t("search.emptyBody")) + "</p></div>";
   const badge = function (k) {
-    const cls = k === "projects" ? "accent" : k === "faults" ? "danger" : k === "tests" ? "warn" : "";
+    const cls = k === "projects" ? "accent" : k === "library" ? "ok" : k === "faults" ? "danger" : k === "tests" ? "warn" : "";
     return '<span class="badge ' + cls + '" style="margin-inline-end:8px">' + esc(t("search." + k)) + "</span>";
   };
   return '<div class="small muted" style="margin-bottom:8px">' + esc(t("search.results", { n: shown.length })) + "</div>" +
     (typeof encSearchNote === "function" ? encSearchNote() : "") +
     shown.map(function (h) {
       const act = h.enc ? 'data-act="enc-open" data-vol="' + h.vol + '" data-chap="' + h.chap + '" data-sec="' + (h.sec || "") + '"'
-        : h.project ? 'data-act="open" data-id="' + h.id + '"' : 'data-act="item" data-kind="' + h.kind + '" data-id="' + h.id + '"';
+        : h.project ? 'data-act="open" data-id="' + h.id + '"'
+        : h.libKind ? 'data-act="go" data-to="#/library/' + h.libKind + '"'
+        : 'data-act="item" data-kind="' + h.kind + '" data-id="' + h.id + '"';
       return '<button class="item" ' + act + "><span class=\"body\">" + badge(h.kind) +
         '<span class="t">' + esc(h.title) + '</span><span class="' + (h.enc ? "d enc-hit-snip" : "d") + '">' + esc(h.sub) + "</span></span>" +
         '<span class="chev">' + svg("next") + "</span></button>";
     }).join("");
 }
 function viewSearch() {
-  const kinds = ["all", "projects", "chapters", "glossary", "faults", "tests", "encyclopedia", "education"];
+  const kinds = ["all", "projects", "chapters", "glossary", "faults", "tests", "encyclopedia", "education", "library"];
   return '<div class="wrap screen">' +
     '<div class="sect-head"><div><h1>' + esc(t("search.title")) + '</h1><p class="sub">' +
     esc(t("search.sub")) + "</p></div></div>" +
@@ -6614,6 +7046,11 @@ document.addEventListener("input", function (ev) {
     if (typeof encMaybeLoad === "function") encMaybeLoad(el.value);
     const box = document.getElementById("search-results");
     if (box) box.innerHTML = searchResultsHTML(el.value);
+  }
+  if (el.id === "lib-input") {
+    LIBQ.q = el.value;
+    var lbox = document.getElementById("lib-list");
+    if (lbox) lbox.innerHTML = libListHTML();
   }
   if (el.id === "prj-search") {
     const q = norm(el.value);
