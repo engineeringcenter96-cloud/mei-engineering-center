@@ -1533,6 +1533,14 @@ const F = {
     ar:"مساحة المجرى الصافية", en:"Net slot area",
     hintAr:"اختياري للحساب، إلزامي للاعتماد. قِس عرض المجرى وعمقه واطرح العزل والبطانة والوتد. بدونها التصميم يفضل «حسابات أولية» ومايتعمدش للتنفيذ.",
     hintEn:"Optional for calculation, required for approval. Without it the design stays preliminary."},
+  slotDepthMm: {type:"number", stage:"data", required:false, unit:"unit.mm", min:1, max:500, step:0.1,
+    ar:"عمق المجرى", en:"Slot depth",
+    hintAr:"عمق المجرى بالكاليبر. مع عرض المجرى بيخلّي المحرك يتحقق إن مساحة المجرى محسوبة من أبعاد مقاسة فعلاً (شرط الاعتماد).",
+    hintEn:"Slot depth measured with a caliper. With slot width it proves the net area came from measured dimensions."},
+  slotAreaProfileMeasured: {type:"select", stage:"data", required:false, options:OPT.yesno,
+    ar:"المساحة محسوبة من أبعاد قِستها؟", en:"Area derived from dimensions you measured?",
+    hintAr:"اختار «نعم» بس لو مساحة المجرى طلعت من عرض وعمق قستهم بنفسك. ده بديل عن إدخال العرض والعمق في التطبيق، وبيسمح باعتماد المساحة المحسوبة.",
+    hintEn:"Choose yes only if the area came from dimensions you measured yourself."},
   fillReviewBy: {type:"text", stage:"data", required:false,
     ar:"مين راجع تصنيع المجرى؟", en:"Slot manufacturability reviewed by",
     hintAr:"اسم المهندس/الفني اللي راجع إن اللف يدخل المجرى فعلاً (بيانات المجرى + العزل + طريقة الإدخال). بدون مراجعة مسجلة، التصميم يفضل «حسابات أولية» ومايتعمدش للتنفيذ.",
@@ -1663,7 +1671,8 @@ const SERVICES = {
     id:"design", icon:"coil", flow:true,
     data:["projectName","powerHP","powerKW","voltageLineV","frequencyHz","poles","connection",
           "statorSlots","statorBoreMm","coreLengthMm","windingType","coilPitchSlots","parallelPaths",
-          "slotAreaMm2","slotAreaProvenance","slotWidthMm","fillReviewBy","fillReviewDate","fillLimitValue","fillLimitDoc",
+          "slotAreaMm2","slotAreaProvenance","slotWidthMm","slotDepthMm","slotAreaProfileMeasured",
+          "fillReviewBy","fillReviewDate","fillLimitValue","fillLimitDoc",
           "efficiency","powerFactor","notes"],
     measure:["ratedSpeedRpm","measuredResistanceOhm","oldTurnsPerCoil","oldStrands","oldDiameterMm","temperatureC","measureDate"],
     measureRequired:[]
@@ -1741,7 +1750,7 @@ function crossMissing(serviceId, data, meas) {
  * لا شيء هنا يثبت أن ملفاً فعلياً صالح للتشغيل. الاختبار الفعلي مسؤولية فني مؤهل.
  */
 
-const ENGINE_VERSION = '0.2.0';
+const ENGINE_VERSION = '0.2.1';
 const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
 
 /**
@@ -1752,7 +1761,7 @@ const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
  * 4) اختبار PI = R10/R1 من قراءات عزل فعلية، مع شروط الانطباق والتحذيرات، ومن غير حد قبول عام بدون مرجع موثّق.
  */
 const ENGINE_REVISION_NOTE_AR =
-  '0.2.0: بوابة مساحة المجرى، مسارات متوازية معطّلة مع نموذج فروع مُختبر، ' +
+  '0.2.1: بوابة مساحة المجرى بتفحص أبعاد المجرى نفسها، مسارات متوازية معطّلة، ' +
   'تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.';
 
 const SAFETY_WARNING =
@@ -3467,8 +3476,10 @@ const INPUT_PROV_SPEC = [
   { field: 'statorSlots', labelAr: 'عدد مجاري الاستاتور', unit: 'مجرى', kind: 'measurement' },
   { field: 'statorBoreMm', labelAr: 'قطر التجويف', unit: 'mm', kind: 'measurement' },
   { field: 'coreLengthMm', labelAr: 'طول الحديد', unit: 'mm', kind: 'measurement' },
-  { field: 'slotWidthMm', labelAr: 'عرض المجرى', unit: 'mm', kind: 'measurement' },
-  { field: 'slotAreaMm2', labelAr: 'مساحة المجرى الصافية', unit: 'mm²', kind: 'slot-area' },
+  { field: 'slotWidthMm', labelAr: 'عرض المجرى', unit: 'mm', kind: 'measurement', absent: 'not-supplied' },
+  { field: 'slotDepthMm', labelAr: 'عمق المجرى', unit: 'mm', kind: 'measurement', absent: 'not-supplied' },
+  { field: 'slotAreaProfileMeasured', labelAr: 'المساحة محسوبة من أبعاد مقاسة', unit: '—', kind: 'declared', absent: 'not-used' },
+  { field: 'slotAreaMm2', labelAr: 'مساحة المجرى الصافية', unit: 'mm²', kind: 'slot-area', absent: 'not-supplied' },
   { field: 'coilPitchSlots', labelAr: 'خطوة الملف', unit: 'مجرى', kind: 'designed', assumption: 'AS-PITCH' },
   { field: 'parallelPaths', labelAr: 'المسارات المتوازية', unit: 'مسار', kind: 'declared', absent: 'base-case' },
   { field: 'airgapFluxDensityT', labelAr: 'كثافة الفيض في الهواء البيني', unit: 'T', kind: 'designed', assumption: 'AS-BAV' },
@@ -3558,6 +3569,10 @@ function buildProvenance(rawInput, assumptions, design) {
     const at = declaredAt[spec.field] || ((spec.kind === 'nameplate' || spec.kind === 'measurement' || spec.kind === 'slot-area') ? globalAt : null);
     const entry = { field: spec.field, fieldLabelAr: spec.labelAr, unit: spec.unit, used: true };
     if (!supplied) {
+      if (spec.absent === 'not-supplied') {
+        inputs[spec.field] = Object.assign(entry, provEntry('UNKNOWN', null, spec.unit, null, 'مش مدخلة.'), { used: true });
+        continue;
+      }
       if (spec.absent === 'not-used') {
         inputs[spec.field] = Object.assign(entry, provEntry('UNKNOWN', null, spec.unit, null,
           'مش مدخلة ومش مستخدمة في الحساب.'), { used: false });
@@ -3655,35 +3670,74 @@ function slotAreaGate(rawInput, provenance) {
   const entry = provenance && provenance.inputs ? provenance.inputs.slotAreaMm2 : null;
   const cls = entry ? entry.classification : 'UNKNOWN';
   const at = entry ? entry.at : null;
+  const dimClass = (f) => ((provenance && provenance.inputs && provenance.inputs[f])
+    ? provenance.inputs[f].classification : 'UNKNOWN');
+  const width = isNum(raw.slotWidthMm) ? raw.slotWidthMm : null;
+  const depth = isNum(raw.slotDepthMm) ? raw.slotDepthMm : null;
+  const declaredProfile = raw.slotAreaProfileMeasured === true || raw.slotAreaProfileMeasured === 'yes';
+  const profile = {
+    widthMm: width,
+    depthMm: depth,
+    widthClassification: width === null ? null : dimClass('slotWidthMm'),
+    depthClassification: depth === null ? null : dimClass('slotDepthMm'),
+    declaredFromMeasuredProfile: declaredProfile,
+    grossAreaMm2: (width !== null && depth !== null) ? roundTo(width * depth, 3) : null,
+  };
+  const measured = (c) => c === 'MEASURED';
+  const weakDims = [];
+  if (width !== null && !measured(profile.widthClassification)) weakDims.push('عرض المجرى (' + profile.widthClassification + ')');
+  if (depth !== null && !measured(profile.depthClassification)) weakDims.push('عمق المجرى (' + profile.depthClassification + ')');
+
+  const mk = (ok, status, detailAr, basis) => ({
+    id: 'GATE-SLOT-AREA', ok, status, value: isNum(v) ? v : null, classification: cls, at,
+    labelAr: 'مساحة المجرى الصافية', basis: basis || null, profile,
+    detailAr,
+  });
 
   if (!isNum(v)) {
-    return {
-      id: 'GATE-SLOT-AREA', ok: false, status: 'missing', value: null, classification: 'UNKNOWN',
-      labelAr: 'مساحة المجرى الصافية',
-      detailAr: 'مساحة المجرى الصافية مش مدخلة. الحسابات الأولية ممكن تكمل، بس التصميم مايتعتمدش للتنفيذ ' +
-        'ومعامل ملء المجرى مايتحسبش. قِس عرض المجرى وعمقه واطرح العزل والبطانة والوتد، أو أدخل المساحة الصافية مباشرة.',
-    };
+    return mk(false, 'missing',
+      'مساحة المجرى الصافية مش مدخلة. الحسابات الأولية ممكن تكمل، بس التصميم مايتعتمدش للتنفيذ ' +
+      'ومعامل ملء المجرى مايتحسبش. قِس عرض المجرى وعمقه واطرح العزل والبطانة والوتد، أو أدخل المساحة الصافية مباشرة.');
   }
   if (!(v > 0)) {
-    return {
-      id: 'GATE-SLOT-AREA', ok: false, status: 'invalid', value: v, classification: cls,
-      labelAr: 'مساحة المجرى الصافية',
-      detailAr: 'مساحة المجرى المدخلة غير صالحة (' + String(v) + '). لازم رقم أكبر من صفر.',
-    };
+    return mk(false, 'invalid', 'مساحة المجرى المدخلة غير صالحة (' + String(v) + '). لازم رقم أكبر من صفر.');
   }
   if (SLOT_AREA_ACCEPTED_CLASSES.indexOf(cls) < 0) {
-    return {
-      id: 'GATE-SLOT-AREA', ok: false, status: 'not-measured', value: v, classification: cls,
-      labelAr: 'مساحة المجرى الصافية',
-      detailAr: 'مساحة المجرى مصنّفة «' + (PROVENANCE_LABELS_AR[cls] || cls) + '»، ودي مش بيانات مقاسة. ' +
-        'التصنيف المقبول للاعتماد: مقاسة أو مشتقة من هندسة مقاسة. صحّح المصدر أو قِس المساحة فعلياً.',
-    };
+    return mk(false, 'not-measured',
+      'مساحة المجرى مصنّفة «' + (PROVENANCE_LABELS_AR[cls] || cls) + '»، ودي مش بيانات مقاسة. ' +
+      'التصنيف المقبول للاعتماد: مقاسة، أو محسوبة من أبعاد مقاسة. صحّح المصدر أو قِس المساحة فعلياً.');
   }
-  return {
-    id: 'GATE-SLOT-AREA', ok: true, status: 'ok', value: v, classification: cls, at,
-    labelAr: 'مساحة المجرى الصافية',
-    detailAr: 'مساحة مجرى مصنّفة «' + PROVENANCE_LABELS_AR[cls] + '» ومستخدمة في حساب ملء المجرى.',
-  };
+  if (cls === 'MEASURED') {
+    return mk(true, 'ok',
+      'مساحة مجرى مقاسة مباشرة (المستخدم أعلن إنها قياس). مستخدمة في حساب ملء المجرى.', 'direct-measurement');
+  }
+
+  // cls === CALCULATED: المساحة عملية حسابية، فالبوابة بتفحص أبعاد المجرى اللي اتحسبت منها.
+  if (weakDims.length) {
+    return mk(false, 'derived-from-unverified',
+      'مساحة المجرى محسوبة، لكن الأبعاد اللي اتحسبت منها مش مقاسة: ' + weakDims.join('، ') + '. ' +
+      'مساحة مشتقة من أبعاد تقديرية أو نموذجية ماينفعش توصل لاعتماد نهائي. قِس عرض المجرى وعمقه بالكاليبر.');
+  }
+  if (width !== null && depth !== null) {
+    const gross = profile.grossAreaMm2;
+    if (v > gross) {
+      return mk(false, 'inconsistent',
+        'مساحة المجرى الصافية (' + v + ' مم²) أكبر من المساحة الخام المحسوبة من عرض × عمق (' + gross + ' مم²). ' +
+        'المساحة الصافية بعد خصم العزل لازم تكون أقل من الخام. راجع الأرقام.', 'measured-profile');
+    }
+    return mk(true, 'ok',
+      'مساحة المجرى محسوبة من أبعاد مقاسة: عرض ' + width + ' مم × عمق ' + depth + ' مم = ' + gross +
+      ' مم² خام، والصافي ' + v + ' مم² بعد خصم العزل والبطانة والوتد.', 'measured-profile');
+  }
+  if (declaredProfile) {
+    return mk(true, 'ok',
+      'مساحة المجرى محسوبة من أبعاد قاسها المستخدم بنفسه (إقرار صريح). ' +
+      'الأبعاد نفسها مش مدخلة في التطبيق، فالحساب مش متحقق منه هنا. ', 'declared-measured-profile');
+  }
+  return mk(false, 'profile-not-evidenced',
+    'مساحة المجرى محسوبة، لكن مفيش دليل على إنها من أبعاد مقاسة: ' +
+    'أدخل عرض المجرى وعمقه، أو أقر إن المساحة محسوبة من أبعاد قِستها بنفسك. ' +
+    'بدون كده المساحة ماينفعش تبني عليها اعتماد نهائي.');
 }
 
 function approvalBlocker(code, labelAr, detailAr, fixAr) {
@@ -3737,9 +3791,14 @@ function computeApproval(args) {
   gates.push({ id: slot.id, labelAr: slot.labelAr, status: slot.ok ? 'pass' : 'fail', detailAr: slot.detailAr });
   if (!slot.ok) {
     const code = slot.status === 'missing' ? 'SLOT-AREA-MISSING'
-      : slot.status === 'invalid' ? 'SLOT-AREA-INVALID' : 'SLOT-AREA-NOT-MEASURED';
+      : slot.status === 'invalid' ? 'SLOT-AREA-INVALID'
+        : slot.status === 'not-measured' ? 'SLOT-AREA-NOT-MEASURED'
+          : slot.status === 'derived-from-unverified' ? 'SLOT-AREA-PROFILE-ESTIMATED'
+            : slot.status === 'inconsistent' ? 'SLOT-AREA-INCONSISTENT'
+              : 'SLOT-AREA-PROFILE-NOT-EVIDENCED';
     blockers.push(approvalBlocker(code, 'مساحة المجرى الصافية', slot.detailAr,
-      'قِس المجرى (عرض × عمق مع خصم العزل والبطانة والوتد) وأدخل المساحة الصافية.'));
+      slot.status === 'derived-from-unverified' ? 'قِس عرض المجرى وعمقه بالكاليبر وسجّلهم كقياس، مش تقدير.'
+        : 'قِس المجرى (عرض × عمق مع خصم العزل والبطانة والوتد) وأدخل المساحة الصافية.'));
   }
 
   // بوابة 3ب: مراجعة تصنيع المجرى (VAL-010: مفيش حد ملء عام، والحكم بمراجعة موثقة)
@@ -3826,7 +3885,7 @@ function computeApproval(args) {
     FEATURES.parallelPathsDisabledReasonAr, 'استخدم مسار واحد (series) أو انتظر تفعيل الميزة بعد الاعتماد الهندسي.'));
 
   // بوابة 8: مفيش مدخل حرج مجهول التصنيف (VAL-018)
-  const criticalFields = ['powerKW', 'voltageLineV', 'statorSlots', 'statorBoreMm', 'coreLengthMm', 'slotAreaMm2'];
+  const criticalFields = ['powerKW', 'voltageLineV', 'statorSlots', 'statorBoreMm', 'coreLengthMm'];
   const unknownCritical = criticalFields.filter((f) => prov && prov.inputs && prov.inputs[f] && prov.inputs[f].classification === 'UNKNOWN');
   gates.push({
     id: 'G-PROVENANCE', labelAr: 'تصنيف المدخلات الحرجة',
@@ -4362,6 +4421,7 @@ function designInput(data, meas) {
   inp.coreLengthMm = nn(data.coreLengthMm);
   inp.slotAreaMm2 = nn(data.slotAreaMm2);
   inp.slotWidthMm = nn(data.slotWidthMm);
+  inp.slotDepthMm = nn(data.slotDepthMm);
   inp.coilPitchSlots = nn(data.coilPitchSlots);
   inp.parallelPaths = nn(data.parallelPaths);
   inp.efficiency = nn(data.efficiency);
@@ -4369,6 +4429,7 @@ function designInput(data, meas) {
   inp.currentDensityAPerMm2 = nn(data.currentDensityAPerMm2);
   /* 0.2.0: تصنيف مصدر مساحة المجرى + تاريخ القياس + قراءات العزل */
   if (data.slotAreaProvenance) inp.provenance = { slotAreaMm2: data.slotAreaProvenance };
+  if (data.slotAreaProfileMeasured === "yes") inp.slotAreaProfileMeasured = true;
   /* مراجعة تصنيع المجرى: بدونها مفيش اعتماد نهائي (مفيش حد ملء عام) */
   const frBy = data.fillReviewBy ? String(data.fillReviewBy).trim() : "";
   const frAt = data.fillReviewDate ? String(data.fillReviewDate).trim() : "";
@@ -4404,6 +4465,13 @@ function provLabel(cls) {
     INFERRED: bi("مستنتجة", "Inferred"), ESTIMATED: bi("تقديرية", "Estimated"), UNKNOWN: bi("مجهولة", "Unknown")
   };
   return m[cls] || bi(String(cls), String(cls));
+}
+function slotBasisAr(gate) {
+  if (!gate) return "—";
+  if (gate.basis === "direct-measurement") return "مساحة مقاسة مباشرة";
+  if (gate.basis === "measured-profile") return "محسوبة من عرض وعمق مقاسين (متحقق منها)";
+  if (gate.basis === "declared-measured-profile") return "محسوبة من أبعاد قاسها المستخدم (إقرار)";
+  return "مش متحقق منها";
 }
 function approvalText(ap) {
   if (!ap) return { ar: "", en: "" };
@@ -4586,6 +4654,10 @@ function computeDesign(out, data, meas) {
     [bi("مساحة النحاس في المجرى", "Copper area per slot"), num(w.copperAreaPerSlotMm2, 3) + " mm²"],
     [bi("معامل ملء المجرى", "Slot fill factor"), w.slotFillFactor === null || w.slotFillFactor === undefined ? "—" : num(w.slotFillFactor, 4)],
     [bi("طريقة حساب الملء", "Fill derivation"), w.slotFillDerivation ? bi(w.slotFillDerivation.formulaAr, w.slotFillDerivation.formulaAr) : "—"],
+    [bi("أساس مساحة المجرى", "Slot area basis"), d.slotAreaGate ? bi(slotBasisAr(d.slotAreaGate), slotBasisAr(d.slotAreaGate)) : "—"],
+    [bi("المساحة الخام (عرض × عمق)", "Gross area (width × depth)"),
+      (d.slotAreaGate && d.slotAreaGate.profile && d.slotAreaGate.profile.grossAreaMm2)
+        ? num(d.slotAreaGate.profile.grossAreaMm2, 2) + " mm²" : "—"],
     [bi("حد الملء", "Fill limit"), w.fillLimit === null || w.fillLimit === undefined
       ? bi("مفيش حد عام: الحكم بمراجعة تصنيع موثقة", "No general limit: recorded review decides")
       : num(w.fillLimit, 3)],
@@ -4843,7 +4915,7 @@ const DEFAULT_SETTINGS = {
   lang: "ar",
   year: YEAR_NOW,
   font: "normal",
-  built: "0.2.0",
+  built: "0.2.1",
   contact: { phone: "", email: "", website: "", address: "" },
   profile: { name: "", workshop: "", voltage: 380, frequency: 50, poles: 4 }
 };
@@ -6432,7 +6504,7 @@ function viewAbout() {
     '<img class="about-logo" src="./logo-full.png" alt="' + esc(t("app.org")) + '" width="156" height="138">' +
     '<h2 style="font-size:17px;letter-spacing:.06em">' + esc(t("app.name")) + "</h2>" +
     '<p class="muted" style="margin:0">' + esc(t("app.org")) + "</p>" +
-    '<p class="tiny faint" style="margin-top:6px">' + esc(t("about.version")) + " " + esc(s.built) + " · " +
+    '<p class="tiny faint" style="margin-top:6px">' + esc(t("about.version")) + " " + esc(engineVersion()) + " · " +
     esc(t("about.built")) + " " + esc(fmtDateShort(Date.now())) + "</p></div>" +
 
     '<div class="panel"><div class="panel-h"><h2>' + esc(t("about.contact")) + "</h2>" +
@@ -6552,7 +6624,9 @@ document.addEventListener("input", function (ev) {
     if (SW_FALLBACK && SW_FALLBACK.indexOf(location.origin) === 0) { reg(SW_FALLBACK); return; }
     navigator.serviceWorker.getRegistration()
       .then(function (r) {
-        if (r) return null;
+        /* تسجيل موجود: اطلب من المتصفح يفحص sw.js لو اتغير (تحديث النسخة).
+           لو مفيش تسجيل: سجّل واحد جديد بعد التأكد إن الملف موجود. */
+        if (r) { try { r.update().catch(function () {}); } catch (e) {} return null; }
         return fetch("sw.js", { method: "HEAD", cache: "no-store" })
           .then(function (res) { if (res && res.ok) return reg("sw.js"); })
           .catch(function () {});
