@@ -2,7 +2,7 @@
    Path-agnostic: the page passes its own URL as ?page=… so the cache works
    even when the page and this file are served from different paths.
 
-   v0.2.2
+   v0.2.3
    - التحديث بيمسح كاشات MEI القديمة بس (البادئة mei-). أي كاش لمشروع تاني
      على نفس النطاق بيتسيب زي ما هو.
    - مفيش أي رد بيتخزن غير لو res.ok === true. رد 404 أو 500 ما بيستبدلش
@@ -10,7 +10,7 @@
 const P = new URLSearchParams(self.location.search);
 const PAGE = P.get("page") || "./";
 const PREFIX = "mei-";                 // كل كاشات التطبيق بادئتها mei-
-const CACHE = PREFIX + "v0.2.2";
+const CACHE = PREFIX + "v0.2.3";
 const IMGS = ["icon-180.png", "icon-192.png", "icon-512.png", "logo-mark.png", "logo-full.png"]
   .map((f) => new URL(f, self.registration.scope).href);
 /* الموسوعة (حوالي 4MB) مش بتتحمّل وقت التثبيت عشان أول فتحة تفضل خفيفة.
