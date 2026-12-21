@@ -16,6 +16,9 @@ function ok(cond, name, extra) {
 function eq(a, b, name) { ok(a === b, name, `متوقع ${JSON.stringify(b)}، الناتج ${JSON.stringify(a)}`); }
 
 const source = fs.readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
+/* اسم الكاش الحالي بيتقرأ من الملف نفسه، مش مكتوب هنا — عشان ما يبقاش نسخة قديمة في الاختبار */
+const CACHE_NAME = (/const CACHE = PREFIX \+ "([^"]+)";/.exec(source) || [])[1];
+const CURRENT = 'mei-' + CACHE_NAME;
 
 /**
  * تشغيل الـworker في بيئة محاكاة.
@@ -70,16 +73,17 @@ function fireFetch(worker, request) {
 }
 
 // ---------------------------------------------------------------- 1) حذف الكاش
-const w = runWorker({ keys: ['mei-v0.2.0', 'mei-v0.1.9', 'mei-v0.2.2', 'other-project-v3', 'workbox-precache'] });
+ok(!!CACHE_NAME, 'اسم الكاش مقروء من sw.js', String(CACHE_NAME));
+const w = runWorker({ keys: ['mei-v0.2.0', 'mei-v0.1.9', CURRENT, 'other-project-v3', 'workbox-precache'] });
 let waited = null;
 w.handlers.activate({ waitUntil: (p) => { waited = p; } });
 await waited;
 eq(w.deleted.sort().join(','), 'mei-v0.1.9,mei-v0.2.0', 'بيمسح كاشات mei- القديمة بس');
 ok(w.deleted.indexOf('other-project-v3') < 0, 'كاش مشروع تاني على نفس النطاق ما اتمسحش');
 ok(w.deleted.indexOf('workbox-precache') < 0, 'كاش مكتبة تانية ما اتمسحش');
-ok(w.deleted.indexOf('mei-v0.2.2') < 0, 'الكاش الحالي ما اتمسحش');
+ok(w.deleted.indexOf(CURRENT) < 0, 'الكاش الحالي ما اتمسحش');
 
-const w2 = runWorker({ keys: ['mei-v0.2.2', 'other-project-v3'] });
+const w2 = runWorker({ keys: [CURRENT, 'other-project-v3'] });
 let waited2 = null;
 w2.handlers.activate({ waitUntil: (p) => { waited2 = p; } });
 await waited2;
