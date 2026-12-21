@@ -1,9 +1,13 @@
 /* MEI — service worker: keeps the app available offline after the first load.
    Path-agnostic: the page passes its own URL as ?page=… so the cache works
-   even when the page and this file are served from different paths. */
+   even when the page and this file are served from different paths.
+
+   v0.2.1: التحديث بيمسح كاشات MEI القديمة بس (البادئة mei-).
+   أي كاش لمشروع تاني على نفس النطاق بيتسيب زي ما هو. */
 const P = new URLSearchParams(self.location.search);
 const PAGE = P.get("page") || "./";
-const CACHE = "mei-v0.2.0";
+const PREFIX = "mei-";                 // كل كاشات التطبيق بادئتها mei-
+const CACHE = PREFIX + "v0.2.1";
 const IMGS = ["icon-180.png", "icon-192.png", "icon-512.png", "logo-mark.png", "logo-full.png"]
   .map((f) => new URL(f, self.registration.scope).href);
 /* الموسوعة (حوالي 4MB) مش بتتحمّل وقت التثبيت عشان أول فتحة تفضل خفيفة.
@@ -20,7 +24,12 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys
+          /* كاشات MEI القديمة بس. أي كاش تاني على نفس النطاق (مشروع تاني) مايتلمسش. */
+          .filter((k) => k.indexOf(PREFIX) === 0 && k !== CACHE)
+          .map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
