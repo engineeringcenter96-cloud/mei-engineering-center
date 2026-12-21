@@ -1440,6 +1440,12 @@ const OPT = {
   visual: [{v:"good",ar:"سليم",en:"Good"},{v:"dusty",ar:"غبار/تلوث",en:"Dusty"},
            {v:"damp",ar:"رطوبة",en:"Damp"},{v:"burnt",ar:"آثار احتراق",en:"Burnt signs"},
            {v:"loose",ar:"أجزاء مفكوكة",en:"Loose parts"}],
+  slotProv: [{v:"MEASURED",ar:"مقاسة بالمعدة (أو هندسة مقاسة)",en:"Measured"},
+             {v:"CALCULATED",ar:"مشتقة من هندسة مقاسة (عرض × عمق)",en:"Derived from measured geometry"},
+             {v:"ESTIMATED",ar:"تقديرية / تخمين",en:"Estimated"},
+             {v:"UNKNOWN",ar:"مش معروفة",en:"Unknown"}],
+  irVolt: [{v:500,ar:"500 فولت مستمر",en:"500 V DC"},{v:1000,ar:"1000 فولت مستمر",en:"1000 V DC"},
+           {v:2500,ar:"2500 فولت مستمر",en:"2500 V DC"},{v:5000,ar:"5000 فولت مستمر",en:"5000 V DC"}],
   testType: [{v:"ir1",ar:"مقاومة العزل (دقيقة واحدة)",en:"Insulation resistance (1 min)"},
              {v:"pi",ar:"مؤشر الاستقطاب PI",en:"Polarisation index (PI)"},
              {v:"dar",ar:"نسبة الامتصاص DAR",en:"Dielectric absorption (DAR)"}],
@@ -1524,9 +1530,29 @@ const F = {
     hintAr:"عدد المسارات في الفاز الواحد. الافتراضي 1.",
     hintEn:"Paths per phase. Default 1."},
   slotAreaMm2: {type:"number", stage:"data", required:false, unit:"unit.mm2", min:1, max:2000, step:0.1,
-    ar:"مساحة المجرى", en:"Slot area",
-    hintAr:"اختياري. لو معروفة، المحرك يحسب معامل ملء المجرى ويتحقق منه.",
-    hintEn:"Optional. If known, the engine computes and checks the slot fill factor."},
+    ar:"مساحة المجرى الصافية", en:"Net slot area",
+    hintAr:"اختياري للحساب، إلزامي للاعتماد. قِس عرض المجرى وعمقه واطرح العزل والبطانة والوتد. بدونها التصميم يفضل «حسابات أولية» ومايتعمدش للتنفيذ.",
+    hintEn:"Optional for calculation, required for approval. Without it the design stays preliminary."},
+  fillReviewBy: {type:"text", stage:"data", required:false,
+    ar:"مين راجع تصنيع المجرى؟", en:"Slot manufacturability reviewed by",
+    hintAr:"اسم المهندس/الفني اللي راجع إن اللف يدخل المجرى فعلاً (بيانات المجرى + العزل + طريقة الإدخال). بدون مراجعة مسجلة، التصميم يفضل «حسابات أولية» ومايتعمدش للتنفيذ.",
+    hintEn:"Name of the engineer/technician who reviewed manufacturability. Without a recorded review the design stays preliminary."},
+  fillReviewDate: {type:"date", stage:"data", required:false,
+    ar:"تاريخ مراجعة التصنيع", en:"Review date",
+    hintAr:"تاريخ المراجعة. لازم يتسجل مع اسم المراجع عشان المراجعة تتحسب.",
+    hintEn:"Review date; it must be recorded with the reviewer name to count."},
+  fillLimitValue: {type:"number", stage:"data", required:false, min:0.05, max:1, step:0.01,
+    ar:"حد الملء المستخدم (اختياري)", en:"Fill limit used (optional)",
+    hintAr:"اختياري. مفيش حد عام في التطبيق: لو عندك حد خاص بنوع التصميم ده، اكتبه واكتب مصدره. بدون حد، المراجعة نفسها هي الحكم.",
+    hintEn:"Optional. There is no general limit in the app: if you have a design-type-specific limit, enter it with its source."},
+  fillLimitDoc: {type:"text", stage:"data", required:false,
+    ar:"مصدر حد الملء", en:"Fill limit source",
+    hintAr:"بالصيغة: المستند | الإصدار | البند أو الجدول. مثال: مرجع التصنيع الداخلي | 2026 | بند 4.2. بدون الثلاثة، الحد مايتحسبش كمرجع موثّق.",
+    hintEn:"Format: document | edition | clause or table. Without all three the limit is not a documented reference."},
+  slotAreaProvenance: {type:"select", stage:"data", required:false, options:OPT.slotProv,
+    ar:"مصدر مساحة المجرى", en:"Slot area source",
+    hintAr:"لازم تكون مقاسة أو مشتقة من هندسة مقاسة عشان التصميم يتعتمد. التقديري أو المجهول بيمنع الاعتماد النهائي (مش الحساب).",
+    hintEn:"Must be measured or derived from measured geometry for approval. Estimated or unknown blocks final approval only."},
   slotWidthMm: {type:"number", stage:"data", required:false, unit:"unit.mm", min:1, max:200, step:0.1,
     ar:"عرض المجرى", en:"Slot width",
     hintAr:"اختياري. لو معروف، المحرك يحسب كثافة الفيض في السن.",
@@ -1585,6 +1611,22 @@ const F = {
     ar:"مقاومة العزل المقاسة", en:"Measured insulation resistance",
     hintAr:"القراءة بعد دقيقة بين اللف والجسم، مع تسجيل الحرارة.",
     hintEn:"The one-minute reading from winding to frame, with the temperature recorded."},
+  ir1Mohm: {type:"number", stage:"measure", required:false, unit:"unit.mohm", min:0, max:200000, step:0.1,
+    ar:"العزل عند دقيقة (R1)", en:"IR at 1 minute (R1)",
+    hintAr:"قراءة الميجا أومميتر بعد دقيقة بالظبط. منها ومن R10 يتحسب PI = R10 ÷ R1.",
+    hintEn:"Megger reading at exactly 1 minute. With R10 it gives PI = R10 / R1."},
+  ir10Mohm: {type:"number", stage:"measure", required:false, unit:"unit.mohm", min:0, max:200000, step:0.1,
+    ar:"العزل عند 10 دقايق (R10)", en:"IR at 10 minutes (R10)",
+    hintAr:"كمّل نفس الاختبار لحد 10 دقايق من غير ما تفصل الجهد. لو فصلت، PI مش صالح.",
+    hintEn:"Continue the same test to 10 minutes without removing the voltage, otherwise PI is not valid."},
+  irTestVoltageV: {type:"select", stage:"measure", required:false, options:OPT.irVolt,
+    ar:"جهد اختبار العزل", en:"IR test voltage",
+    hintAr:"جهد الاختبار المستمر المستخدم فعلاً. مفيش افتراضي صامت: لازم يتحدد حسب نوع اللف وجهد الآلة.",
+    hintEn:"The DC test voltage actually used. No silent default: it depends on winding type and machine voltage."},
+  measureDate: {type:"date", stage:"measure", required:false,
+    ar:"تاريخ القياس", en:"Measurement date",
+    hintAr:"التاريخ اللي اتاخدت فيه القياسات. بيتسجل مع كل قيمة مقاسة ويظهر في التقرير.",
+    hintEn:"Date the measurements were taken; recorded with every measured value."},
   currentUnbalancePct: {type:"number", stage:"measure", required:false, unit:"unit.pct", min:0, max:100, step:0.1,
     ar:"عدم اتزان التيار", en:"Current unbalance",
     hintAr:"أعلى فرق بين تيارات الفازات كنسبة من المتوسط.",
@@ -1621,8 +1663,9 @@ const SERVICES = {
     id:"design", icon:"coil", flow:true,
     data:["projectName","powerHP","powerKW","voltageLineV","frequencyHz","poles","connection",
           "statorSlots","statorBoreMm","coreLengthMm","windingType","coilPitchSlots","parallelPaths",
-          "slotAreaMm2","slotWidthMm","efficiency","powerFactor","notes"],
-    measure:["ratedSpeedRpm","measuredResistanceOhm","oldTurnsPerCoil","oldStrands","oldDiameterMm","temperatureC"],
+          "slotAreaMm2","slotAreaProvenance","slotWidthMm","fillReviewBy","fillReviewDate","fillLimitValue","fillLimitDoc",
+          "efficiency","powerFactor","notes"],
+    measure:["ratedSpeedRpm","measuredResistanceOhm","oldTurnsPerCoil","oldStrands","oldDiameterMm","temperatureC","measureDate"],
     measureRequired:[]
   },
   analysis: {
@@ -1641,7 +1684,7 @@ const SERVICES = {
   tests: {
     id:"tests", icon:"bolt", flow:true,
     data:["projectName","testType","voltageLineV","irWindingType","insulationClass","builtAfter1970","notes"],
-    measure:["measuredIRMohm","temperatureC","measuredResistanceOhm"],
+    measure:["measuredIRMohm","ir1Mohm","ir10Mohm","irTestVoltageV","temperatureC","measuredResistanceOhm","measureDate"],
     measureRequired:[]
   }
 };
@@ -1680,7 +1723,7 @@ function crossMissing(serviceId, data, meas) {
 </script>
 <script id="mei-engine">
 /* ==========================================================================
-   MEI — Engineering Winding Design Engine v0.1.0 (المحرك الحقيقي، مضمّن كما وصل)
+   MEI — Engineering Winding Design Engine v0.2.0 (المحرك الحقيقي، مضمّن كما وصل)
    ES module أصلي → ملفوف في IIFE عشان window.MEI يشتغل من ملف واحد أوفلاين.
    ========================================================================== */
 (function(){
@@ -1698,8 +1741,19 @@ function crossMissing(serviceId, data, meas) {
  * لا شيء هنا يثبت أن ملفاً فعلياً صالح للتشغيل. الاختبار الفعلي مسؤولية فني مؤهل.
  */
 
-const ENGINE_VERSION = '0.1.0';
+const ENGINE_VERSION = '0.2.0';
 const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
+
+/**
+ * سجل التغييرات 0.2.0 (أربع إصلاحات هندسية، من غير حذف أي ميزة شغالة):
+ * 1) بوابة مساحة المجرى الصافية: التصميم النهائي مرفوض بدون مساحة مجرى مقاسة أو مشتقة من قياس.
+ * 2) المسارات المتوازية: نموذج فروع حقيقي (لفات / EMF / مقاومة / تقاسم تيار / فقد نحاس) والميزة معطّلة افتراضياً.
+ * 3) تصنيف مصدر كل قيمة (MEASURED / CALCULATED / INFERRED / ESTIMATED / UNKNOWN) مع المصدر والوحدة والتاريخ.
+ * 4) اختبار PI = R10/R1 من قراءات عزل فعلية، مع شروط الانطباق والتحذيرات، ومن غير حد قبول عام بدون مرجع موثّق.
+ */
+const ENGINE_REVISION_NOTE_AR =
+  '0.2.0: بوابة مساحة المجرى، مسارات متوازية معطّلة مع نموذج فروع مُختبر، ' +
+  'تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.';
 
 const SAFETY_WARNING =
   'تحذير سلامة: أي إجراء كهربائي هنا قراءة وفحص بصري فقط لحد ما فني مؤهل يعتمده. ' +
@@ -1760,6 +1814,69 @@ function roundTo(x, digits = 3) {
 
 function mod(a, n) {
   return ((a % n) + n) % n;
+}
+
+// ---------------------------------------------------------------------------
+// 0.5) أعلام الميزات وتصنيف مصدر البيانات (provenance)
+// ---------------------------------------------------------------------------
+
+/**
+ * أعلام الميزات. المسارات المتوازية معطّلة افتراضياً (VAL-011 + قرار المستخدم):
+ * النموذج الحسابي مبني ومُختبر في parallelPathModel، لكن توزيع المجموعات على المسارات
+ * والتوصيل الفيزيائي محتاج اعتماد مهندس مختص قبل ما يطلع منه تصميم نهائي.
+ * التفعيل بيعدّي على نفس بوابة الإثبات، وأي فشل إثبات بيرفض التصميم.
+ */
+const FEATURES = {
+  parallelPaths: false,
+  parallelPathsDisabledReasonAr:
+    'المسارات المتوازية معطّلة في النسخة 0.2.0. النموذج الحسابي للفروع مبني ومُختبر، ' +
+    'لكن توزيع المجموعات على المسارات وتقاسم التيار والتوصيل الفيزيائي محتاج اعتماد مهندس مختص ' +
+    'قبل ما يطلع منه تصميم نهائي. استخدم مسار واحد (series) دلوقتي.',
+};
+
+const PROVENANCE_CLASSES = ['MEASURED', 'CALCULATED', 'INFERRED', 'ESTIMATED', 'UNKNOWN'];
+
+const PROVENANCE_LABELS_AR = {
+  MEASURED: 'مقاسة',
+  CALCULATED: 'محسوبة',
+  INFERRED: 'مستنتجة',
+  ESTIMATED: 'تقديرية',
+  UNKNOWN: 'مجهولة',
+};
+
+const PROVENANCE_LABELS_EN = {
+  MEASURED: 'Measured',
+  CALCULATED: 'Calculated',
+  INFERRED: 'Inferred',
+  ESTIMATED: 'Estimated',
+  UNKNOWN: 'Unknown',
+};
+
+const PROV_RANK = { MEASURED: 0, CALCULATED: 1, INFERRED: 2, ESTIMATED: 3, UNKNOWN: 4 };
+
+function isProvClass(c) {
+  return typeof c === 'string' && PROVENANCE_CLASSES.indexOf(c) >= 0;
+}
+
+/** أسوأ تصنيف في قائمة: MEASURED أقوى و UNKNOWN أضعف. */
+function worstProvenance(list) {
+  let worst = 'MEASURED';
+  for (const c of list || []) {
+    if (isProvClass(c) && PROV_RANK[c] > PROV_RANK[worst]) worst = c;
+  }
+  return worst;
+}
+
+function provEntry(classification, source, unit, at, noteAr) {
+  const cls = isProvClass(classification) ? classification : 'UNKNOWN';
+  return {
+    classification: cls,
+    labelAr: PROVENANCE_LABELS_AR[cls],
+    source: source || null,
+    unit: unit || null,
+    at: at || null,
+    noteAr: noteAr || null,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -2043,6 +2160,7 @@ function blockedResult(missingInputs, warnings, assumptions) {
     warnings: warnings || [],
     assumptions: assumptions || [],
     blocked: true,
+    approval: null,
   };
 }
 
@@ -2054,6 +2172,12 @@ const MAX_ITERATIONS = 5;
 const BAV_HARD_MAX = 0.85;
 const BAV_HARD_MIN = 0.25;
 const J_HARD_MAX = 7.0;
+/**
+ * الحد الوحيد المستخدم في حلقة التصحيح لملء المجرى هو حد هندسي: النحاس مايقدرش
+ * يشغل أكبر من مساحة المجرى الصافية. ده مش حد قبول ولا حد تصنيع، ومش بديل عن
+ * مراجعة التصنيع (VAL-010: مفيش حد ملء عام).
+ */
+const FILL_PHYSICAL_MAX = 1.0;
 
 function buildDesignFromState(state) {
   const {
@@ -2068,7 +2192,17 @@ function buildDesignFromState(state) {
   const coilsPerGroup = q;
   const copperPerSlotMm2 = roundTo(condPerSlot * wire.totalAreaMm2, 3);
   const lmt = meanTurnLengthMm(input.coreLengthMm, tauMm);
-  const res = resistancePerPhase({ turnsPerPhase: Nph, meanTurnMm: lmt, areaMm2: wire.totalAreaMm2, temperatureC: 20 });
+  // مسار واحد: turnsPerPath = Nph و rEq = rPerPath (نفس السلوك القديم بالحرف).
+  // مسارات متوازية: المقاومة المكافئة للفاز = مقاومة المسار ÷ عدد المسارات.
+  const pathCount = Math.max(1, Math.round(parallelPaths || 1));
+  const turnsPerPath = Nph / pathCount;
+  const resPath = resistancePerPhase({ turnsPerPhase: turnsPerPath, meanTurnMm: lmt, areaMm2: wire.totalAreaMm2, temperatureC: 20 });
+  const res = {
+    r20Ohm: pathCount === 1 ? resPath.r20Ohm : roundTo(resPath.r20Ohm / pathCount, 4),
+    rPerPathOhm: resPath.r20Ohm,
+    copperLengthM: roundTo((Nph * lmt) / 1000, 3),
+    temperatureC: resPath.temperatureC,
+  };
   const ratedSpeed = state.ratedSpeedRpm;
   const slipPct = roundTo(((state.ns - ratedSpeed) / state.ns) * 100, 3);
   const cuLossW = roundTo(3 * Iph * Iph * res.r20Ohm, 2);
@@ -2084,7 +2218,8 @@ function buildDesignFromState(state) {
       connection: input.connection,
       layers,
       phases: 3,
-      parallelPaths,
+      parallelPaths: pathCount,
+      parallelPathsEnabled: FEATURES.parallelPaths === true,
     },
     electrical: {
       ratedPowerKW: roundTo(input.powerKW, 3),
@@ -2123,6 +2258,8 @@ function buildDesignFromState(state) {
       pitchFactor: kp,
       windingFactor: kw,
       turnsPerPhase: roundTo(Nph, 2),
+      turnsPerPath: roundTo(turnsPerPath, 2),
+      resistancePerPathOhm20C: pathCount === 1 ? null : resPath.r20Ohm,
       conductorsPerSlot: condPerSlot,
       turnsPerCoil: roundTo(turnsPerCoil, 2),
       coilsTotal,
@@ -2141,16 +2278,31 @@ function buildDesignFromState(state) {
       copperAreaPerSlotMm2: copperPerSlotMm2,
       slotAreaMm2: state.slotAreaMm2 ?? null,
       slotFillFactor: fill === null ? null : roundTo(fill, 4),
-      fillLimit: state.fillLimit,
+      // مفيش حد قبول عام: بنعرض القيمة وأساسها، والحكم بيتسجل بمراجعة تصنيع موثقة
+      fillLimit: isNum(state.fillLimit) ? state.fillLimit : null,
+      fillPhysicalMax: FILL_PHYSICAL_MAX,
+      slotFillDerivation: {
+        formulaAr: 'معامل الملء = (عدد الموصلات في المجرى × مقطع النحاس الكلي) ÷ مساحة المجرى الصافية',
+        conductorsPerSlot: condPerSlot,
+        copperAreaPerSlotMm2: copperPerSlotMm2,
+        slotAreaMm2: isNum(state.slotAreaMm2) ? state.slotAreaMm2 : null,
+        value: fill === null ? null : roundTo(fill, 4),
+        copperAreaSourceAr: 'مقطع النحاس = عدد الشعيرات × π/4 × قطر الشعيرة²',
+        slotAreaSourceAr: 'مساحة المجرى الصافية من تصنيف المصدر (مقاسة أو مشتقة من هندسة مقاسة)',
+        noteAr: fill === null
+          ? 'مفيش مساحة مجرى، فمعامل الملء غير محسوب ومفيش حكم على التصنيع.'
+          : 'القيمة محسوبة من البيانات الفعلية. مفيش حد قبول عام (0.40 أو غيره): التصنيع بيتقيّم بمراجعة موثقة حسب نوع التصميم والعزل وطريقة الإدخال.',
+      },
       meanTurnLengthMm: lmt,
       resistancePerPhaseOhm20C: res.r20Ohm,
       copperLengthPerPhaseM: res.copperLengthM,
       copperLossW: cuLossW,
       copperMassKg: copperMassKg(Nph, lmt, wire.totalAreaMm2),
       seriesTurnsPerPhaseNote:
-        parallelPaths > 1
-          ? `عدد ${parallelPaths} مسارات متوازية: اللفات في المسار = ${roundTo(Nph / parallelPaths, 2)}، والسلك يقسم التيار على ${parallelPaths}`
-          : 'مسار واحد (series) — كل اللفات على التوالي',
+        pathCount > 1
+          ? `عدد ${pathCount} مسارات متوازية: اللفات في المسار = ${roundTo(turnsPerPath, 2)}، ` +
+            `والمقاومة المكافئة للفاز = مقاومة المسار ÷ ${pathCount}، والتيار في المسار = تيار الفاز ÷ ${pathCount}`
+          : 'مسار واحد (series): كل اللفات على التوالي',
     },
     iterations: state.iterations,
     iterationTrace: state.trace,
@@ -2160,6 +2312,24 @@ function buildDesignFromState(state) {
   design.slotTable = slotTable(design).summary;
   design.phaseDistribution = phaseDistribution(design).summary;
   design.validation = validateDesign(design, input);
+  // تصنيف المصدر والاعتماد (0.2.0)
+  design.provenance = buildProvenance(state.raw, state.assumptions, design);
+  design.slotAreaGate = slotAreaGate(state.raw, design.provenance);
+  design.approval = computeApproval({ design, input: state.raw, provenance: design.provenance });
+  design.parallelPathsInfo = pathCount > 1
+    ? parallelPathModel(design)
+    : { supported: true, ok: true, parallelPaths: 1, noteAr: 'مسار واحد: مفيش فروع تحتاج نمذجة.' };
+  design.insulation = (isNum(state.raw && state.raw.r1Mohm) || isNum(state.raw && state.raw.r10Mohm))
+    ? piAssessment({
+        r1Mohm: state.raw.r1Mohm, r10Mohm: state.raw.r10Mohm,
+        r1AtMin: state.raw.r1AtMin, r10AtMin: state.raw.r10AtMin,
+        windingType: state.raw.irWindingType, ratedPowerW: input.powerKW * 1000,
+        voltageV: input.voltageLineV, insulationClass: state.raw.insulationClass,
+        temperatureC: isNum(state.raw.temperatureC) ? state.raw.temperatureC : null,
+        testVoltageV: state.raw.irTestVoltageV, threshold: state.raw.piThreshold || null,
+        testDate: state.raw.measuredAt || null,
+      })
+    : null;
   return design;
 }
 
@@ -2200,6 +2370,52 @@ function designWinding(input) {
 
   if (missing.length) {
     return blockedResult(missing, warnings, assumptions);
+  }
+
+  // --- 6.4.1 المسارات المتوازية: الميزة معطّلة (VAL-011) — رفض صريح بدل حساب تصميم غلط
+  const pathsGiven = raw.parallelPaths !== undefined && raw.parallelPaths !== null && raw.parallelPaths !== '';
+  if (pathsGiven && !isNum(raw.parallelPaths)) {
+    return {
+      ...blockedResult([], [...warnings,
+        `عدد المسارات المتوازية لازم رقم، والقيمة المستلمة: ${String(raw.parallelPaths)}.`], assumptions),
+      unsupportedFeature: 'parallelPaths',
+    };
+  }
+  const requestedPaths = isNum(raw.parallelPaths) ? raw.parallelPaths : 1;
+  if (!Number.isInteger(requestedPaths) || requestedPaths < 1) {
+    return {
+      ...blockedResult([], [...warnings, `عدد المسارات المتوازية لازم عدد صحيح ≥ 1، والقيمة المستلمة: ${String(raw.parallelPaths)}.`], assumptions),
+      unsupportedFeature: 'parallelPaths',
+    };
+  }
+  if (requestedPaths > 1 && FEATURES.parallelPaths !== true) {
+    return {
+      ...blockedResult([], [...warnings, FEATURES.parallelPathsDisabledReasonAr], assumptions),
+      unsupportedFeature: 'parallelPaths',
+      featureDisabled: true,
+      requestedParallelPaths: requestedPaths,
+    };
+  }
+  if (requestedPaths > 1) {
+    // التوصيل: مجموعات الفاز لازم تتقسم بالتساوي على المسارات، وإلا المسارات هتختلف في الـEMF
+    const earlyLayers = raw.windingType === 'single-layer' ? 'single-layer' : 'double-layer';
+    const earlyGroups = earlyLayers === 'single-layer' ? poles / 2 : poles;
+    if (earlyLayers === 'single-layer') {
+      return {
+        ...blockedResult([], [...warnings,
+          'لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة: النموذج مبني للفّة الطبقتين فقط. استخدم مسار واحد أو طبقتين.'], assumptions),
+        unsupportedFeature: 'parallelPaths',
+      };
+    }
+    if (earlyGroups % requestedPaths !== 0) {
+      return {
+        ...blockedResult([], [...warnings,
+          `عدد المسارات ${requestedPaths} مش بيقسم مجموعات الفاز (${earlyGroups}) بالتساوي، فالمسارات هتطلع بقوة دافعة مختلفة. ` +
+          'المسارات المسموحة للعدد ده من الأقطاب: ' +
+          Array.from({ length: earlyGroups }, (_, i) => i + 1).filter((n) => earlyGroups % n === 0).join(' أو ') + '.'], assumptions),
+        unsupportedFeature: 'parallelPaths',
+      };
+    }
   }
 
   // --- 6.5 نطاقات معقولة
@@ -2290,14 +2506,14 @@ function designWinding(input) {
 
   // --- 6.11 حلقة التصحيح (٥ محاولات كحد أقصى)
   const parallelPaths = isNum(raw.parallelPaths) ? raw.parallelPaths : 1;
-  const fillLimit = isNum(raw.fillLimit) ? raw.fillLimit : 0.40;
-  const fillHardMax = Math.max(fillLimit, 0.45);
+  const fillLimit = isNum(raw.fillLimit) ? raw.fillLimit : null;
   const slotAreaMm2 = isNum(raw.slotAreaMm2) ? raw.slotAreaMm2 : null;
   let J = isNum(raw.currentDensityAPerMm2) ? raw.currentDensityAPerMm2 : 4.5;
   if (!isNum(raw.currentDensityAPerMm2)) {
     assumptions.push({ id: 'AS-J', textAr: 'كثافة التيار = 4.5 أمبير/مم² (المدى الموثّق 3–5 أمبير/مم²).' });
   }
 
+  const pathCount = Math.max(1, Math.round(parallelPaths));
   const phiTarget = bavTarget * poleAreaMm2 * 1e-6;
   const old = raw.oldWinding || {};
   const oldTurnsPerCoil = isNum(old.turnsPerCoil) ? old.turnsPerCoil : null;
@@ -2305,6 +2521,7 @@ function designWinding(input) {
 
   const state = {
     input: { powerKW, voltageLineV, frequencyHz, efficiency, powerFactor, coreLengthMm: coreLen, statorBoreMm: bore, connection },
+    raw, assumptions,
     Z, poles, q, tauSlots, alphaDeg, layers, y, kd, kp, kw,
     tauMm, poleAreaMm2, bavTarget, Vph, Eph, IL, Iph, parallelPaths, fillLimit, slotAreaMm2,    ns, ratedSpeedRpm: ratedSpeed,
     iterations: 0, trace: [],
@@ -2321,11 +2538,14 @@ function designWinding(input) {
     if (oldTurnsPerCoil !== null) {
       condPerSlot = layers === 'single-layer' ? oldTurnsPerCoil : oldTurnsPerCoil * 2;
     } else {
-      const Nraw = turnsPerPhase(Eph, frequencyHz, phiTarget, kw) * state.turnAdjust;
+      // لفات الفاز الكلية = لفات المسار الواحد × عدد المسارات (a=1 ⇒ نفس السلوك القديم)
+      const NrawSeries = turnsPerPhase(Eph, frequencyHz, phiTarget, kw) * state.turnAdjust;
+      const Nraw = NrawSeries * pathCount;
       condPerSlot = roundEven((6 * Nraw) / Z);
     }
     Nph = (condPerSlot * Z) / 6;
-    phi = Eph / (4.44 * frequencyHz * Nph * kw);
+    // القوة الدافعة بتتولد على المسار الواحد: E_ph = 4.44 f Φ (Nph/a) kw
+    phi = Eph / (4.44 * frequencyHz * (Nph / pathCount) * kw);
     bavActual = phi / (poleAreaMm2 * 1e-6);
 
     // (ب) السلك
@@ -2339,7 +2559,7 @@ function designWinding(input) {
 
     fill = slotAreaMm2 ? (condPerSlot * wire.totalAreaMm2) / slotAreaMm2 : null;
     const bavOk = bavActual <= BAV_HARD_MAX && bavActual >= BAV_HARD_MIN;
-    const fillOk = fill === null || fill <= fillHardMax;
+    const fillOk = fill === null || fill <= FILL_PHYSICAL_MAX;
     const jOk = J <= J_HARD_MAX && J >= 1.0;
     state.trace.push({
       iteration: iter,
@@ -2393,15 +2613,33 @@ function designWinding(input) {
 
   const design = buildDesignFromState({ ...state, condPerSlot, Nph, phi, bavActual, wire, fill, J });
 
+  // --- 6.11.1 بوابة إثبات نموذج الفروع (بتشتغل بس لو الميزة مفتوحة): مفيش إثبات = رفض
+  if (parallelPaths > 1) {
+    const pm = design.parallelPathsInfo || parallelPathModel(design);
+    if (!pm || !pm.supported || !pm.ok) {
+      converged = false;
+      design.status = 'rejected';
+      design.failureReason =
+        'نموذج المسارات المتوازية ما اثبتش التوصيل الفيزيائي: ' + (pm && pm.noteAr ? pm.noteAr : '') + ' ' +
+        ((pm && pm.checks) || []).filter((c) => c.status === 'fail')
+          .map((c) => c.name + ': ' + c.detailAr).join(' | ');
+      warnings.push(design.failureReason);
+      design.validation = validateDesign(design, input);
+      design.approval = computeApproval({ design, input: raw, provenance: design.provenance });
+    }
+  }
+
   if (!converged) {
     design.status = 'rejected';
     design.failureReason =
       `حلقة التصحيح جربت ${MAX_ITERATIONS} محاولات ولم تصل لحل يحقق كل القيود في نفس الوقت. ` +
       `القيود المتعارضة: الفيض ${roundTo(bavActual, 3)} تسلا (الحد ${BAV_HARD_MIN}–${BAV_HARD_MAX})، ` +
       `كثافة التيار ${roundTo(J, 2)} أمبير/مم² (الحد ${J_HARD_MAX})، ` +
-      `معامل ملء المجرى ${fill === null ? 'غير محسوب (مساحة المجرى مش معروفة)' : roundTo(fill, 3) + ' (الحد ' + fillLimit + ')'}. ` +
+      `معامل ملء المجرى ${fill === null ? 'غير محسوب (مساحة المجرى مش معروفة)' : roundTo(fill, 3) + ' (الحد الهندسي ' + FILL_PHYSICAL_MAX + ')'}. ` +
       'مفيش «نجاح» هنا: التصميم مرفوض لحد ما تتغير البيانات (مساحة مجرى أكبر، سلك أنحف، أو أقطاب/جهد مختلف).';
     warnings.push(design.failureReason);
+    // إعادة حساب الاعتماد بعد ما التصميم بقى مرفوض (الحالة كانت computed وقت بناء الكائن)
+    design.approval = computeApproval({ design, input: raw, provenance: design.provenance });
   }
 
   // --- 6.13 الثقة
@@ -2418,6 +2656,8 @@ function designWinding(input) {
   score -= warnings.length * 3;
   if (oldTurnsPerCoil !== null && oldWireOk) score = Math.min(100, score + 10);
   if (design.validation && design.validation.summary.fail > 0) score -= 25;
+  if (design.approval && design.approval.status === 'preliminary') score -= 20;
+  if (design.approval && design.approval.status === 'blocked') score -= 40;
   score = Math.max(0, Math.min(100, score));
   const level = score >= 80 ? 'high' : score >= 50 ? 'medium' : 'low';
   const reasonsAr = [];
@@ -2432,6 +2672,9 @@ function designWinding(input) {
     warnings,
     assumptions,
     blocked: !converged,
+    approval: design ? design.approval : null,
+    provenance: design ? design.provenance : null,
+    featureFlags: { parallelPaths: FEATURES.parallelPaths === true },
   };
 }
 
@@ -2527,13 +2770,20 @@ function validateDesign(design, input) {
 
   // 10) ملء المجرى
   if (w.slotFillFactor === null || w.slotFillFactor === undefined) {
-    checks.push(mkCheck('CHK-10', 'معامل ملء المجرى', 'warn', null, '≤ 0.40',
-      'مساحة المجرى مش معروفة — الملء غير محسوب. قِس مساحة المجرى (عرض × عمق مع خصم العزل) للتأكيد.'));
+    checks.push(mkCheck('CHK-10', 'معامل ملء المجرى (قيمة بدون حكم)', 'warn', null, 'مفيش حد عام',
+      'مساحة المجرى مش معروفة، فمعامل الملء غير محسوب. قِس مساحة المجرى (عرض × عمق مع خصم العزل والبطانة والوتد).'));
   } else {
-    checks.push(mkCheck('CHK-10', 'معامل ملء المجرى',
-      w.slotFillFactor <= 0.40 ? 'pass' : w.slotFillFactor <= 0.45 ? 'warn' : 'fail',
-      w.slotFillFactor, '≤ 0.40 (مصدر 0.25–0.40)، أقصى 0.45',
-      'ملء عالي = إدخال صعب وكشط المينا. ملء واطي جداً = مساحة مجرى مهدورة.'));
+    // مفيش حكم نجاح/فشل من حد ثابت: بنعرض القيمة وأساسها، والاعتماد بيتطلب مراجعة تصنيع موثقة (VAL-010)
+    // الاستثناء الوحيد: نحاس أكبر من مساحة المجرى = استحالة هندسية، مش حد قبول تصنيع.
+    checks.push(mkCheck('CHK-10', 'معامل ملء المجرى (قيمة بدون حكم)',
+      w.slotFillFactor > FILL_PHYSICAL_MAX ? 'fail' : 'warn',
+      w.slotFillFactor, 'مفيش حد عام',
+      'القيمة معروضة ومحسوبة من ' + (w.slotFillDerivation ? w.slotFillDerivation.copperAreaPerSlotMm2 : '—') +
+      ' مم² نحاس لكل مجرى ÷ ' + (isNum(w.slotAreaMm2) ? w.slotAreaMm2 : '—') + ' مم² مساحة مجرى. ' +
+      (w.slotFillFactor > FILL_PHYSICAL_MAX
+        ? 'النحاس أكبر من مساحة المجرى الصافية: استحالة هندسية (مش حد قبول تصنيع). راجع عدد الموصلات أو مقطع السلك أو مساحة المجرى.'
+        : 'مفيش حكم آلي: حد الملء بيتحدد بمراجعة تصنيع موثقة حسب نوع التصميم والعزل وطريقة الإدخال، ' +
+          'ومفيش حد عام صالح لكل تصميم. الحد الهندسي الوحيد هو إن النحاس مايشغلش أكبر من المجرى (≤ 1.0).')));
   }
 
   // 11) عدد الموصلات زوجي
@@ -2594,6 +2844,38 @@ function validateDesign(design, input) {
       gradeRange(m.toothFluxDensityT, 1.3, 1.7, 1.0, 1.9),
       m.toothFluxDensityT, '1.3–1.7 تسلا',
       'فيض عالي في السن = تشبع وحديد ساخن.'));
+  }
+
+  // 19) بوابة مساحة المجرى الصافية (VAL-003 / VAL-010): مفيش اعتماد نهائي بدونها
+  const slotAreaOk = isNum(w.slotAreaMm2) && w.slotAreaMm2 > 0;
+  checks.push(mkCheck('CHK-19', 'مساحة المجرى الصافية (شرط الاعتماد النهائي)',
+    slotAreaOk ? 'pass' : 'warn',
+    slotAreaOk ? w.slotAreaMm2 : null, 'مساحة مقاسة أو مشتقة من هندسة مقاسة',
+    slotAreaOk
+      ? 'مساحة المجرى موجودة، فمعامل الملء محسوب ومتحقق منه.'
+      : 'مساحة المجرى مش معروفة: الحسابات أولية بس، والتصميم مايعتمدش للتنفيذ. قِس المجرى (عرض × عمق مع خصم العزل والبطانة والوتد).'));
+
+  // 20) المسارات المتوازية: لازم نموذج فروع يثبت التوصيل (VAL-011)
+  let ppCheck = null;
+  try { ppCheck = parallelPathModel(design); } catch (e) {
+    ppCheck = { supported: false, ok: false, noteAr: (e && (e.messageAr || e.message)) || 'فشل بناء النموذج', phasorWindingFactor: null };
+  }
+  const ppCount = w.parallelPaths || 1;
+  const ppPass = ppCount === 1 ? true : !!(ppCheck && ppCheck.supported && ppCheck.ok);
+  checks.push(mkCheck('CHK-20', 'المسارات المتوازية (نموذج الفروع)',
+    ppPass ? 'pass' : 'fail', ppCount,
+    ppCount === 1 ? 'مسار واحد' : 'نموذج فروع مثبت',
+    ppCount === 1
+      ? 'مسار واحد (series): مفيش فروع تحتاج إثبات.'
+      : ((ppCheck && ppCheck.noteAr) || 'نموذج المسارات ما اثبتش التوصيل.')));
+
+  // 21) عامل اللف من نموذج الأطوار الفعلي (VAL-006)
+  if (ppCheck && ppCheck.phasorWindingFactor !== null && ppCheck.phasorWindingFactor !== undefined) {
+    const kwDiff = Math.abs(ppCheck.phasorWindingFactor - w.windingFactor);
+    checks.push(mkCheck('CHK-21', 'عامل اللف من نموذج الأطوار',
+      kwDiff <= 0.01 ? 'pass' : 'fail', ppCheck.phasorWindingFactor,
+      `${w.windingFactor} ±0.01`,
+      'مجموع أطوار الملفات في جدول المجاري لازم يطلع نفس عامل اللف التحليلي (kd × kp).'));
   }
 
   const pass = checks.filter((c) => c.status === 'pass').length;
@@ -3085,6 +3367,20 @@ function insulationTestGuidance(motorData, testType) {
   const builtAfter1970 = d.builtAfter1970 !== false;
   const tempC = isNum(d.temperatureC) ? d.temperatureC : null;
 
+  // سياق الاختبار (VAL-015): أي قيمة افترضها المحرك بتتعلن صراحةً، مفيش افتراضي صامت
+  const context = {
+    voltageV: { value: voltageV, declared: isNum(d.voltageV) },
+    windingType: { value: windingType, declared: d.windingType === 'form' || d.windingType === 'random' },
+    insulationClass: { value: insClass, declared: typeof d.insulationClass === 'string' && d.insulationClass.trim() !== '' },
+    temperatureC: { value: tempC, declared: tempC !== null },
+    testVoltageV: { value: isNum(d.testVoltageV) ? d.testVoltageV : null, declared: isNum(d.testVoltageV) },
+  };
+  const contextWarnings = [];
+  if (!context.voltageV.declared) contextWarnings.push('جهد الآلة مش مدخل: استُخدم 400 فولت لعرض جهد الاختبار بس. حدّد جهد اللوحة قبل أي اختبار فعلي.');
+  if (!context.windingType.declared) contextWarnings.push('شكل اللف (عشوائي/مشكّل) مش محدد: المحرك عرض الحد الأدنى للف العشوائي. حدّده من الفحص قبل الاختبار.');
+  if (!context.insulationClass.declared) contextWarnings.push('فئة العزل مش محددة: استُخدمت F لعرض حد PI. الفئة الحقيقية من لوحة المحرك.');
+  if (!context.temperatureC.declared) contextWarnings.push('حرارة اللف مش مسجلة: تصحيح القراءة لدرجة 40°م مش ممكن، والقراءة بدون حرارة مش قابلة للمقارنة.');
+
   const row = IR_TEST_VOLTAGE.find((r) => voltageV < r.maxV) || IR_TEST_VOLTAGE[IR_TEST_VOLTAGE.length - 1];
   const minIR = !builtAfter1970 ? roundTo(voltageV / 1000 + 1, 1) : windingType === 'form' ? 100 : 5;
   const minPI = insClass === 'A' ? 1.5 : 2.0;
@@ -3100,6 +3396,9 @@ function insulationTestGuidance(motorData, testType) {
     durationMinutes: t === 'pi' ? 10 : t === 'dar' ? 1 : 1,
     minInsulationMohm: minIR,
     minPI: t === 'pi' ? minPI : null,
+    minPIVerified: false,
+    minPISourceAr: 'قيمة PI الشائعة (2.0 لفئة F/B، 1.5 لفئة A) مأخوذة من IEEE 43-2013، وهو إصدار IEEE-SA بتعرضه Inactive-Reserved. ' +
+      'الحد ده إرشادي غير متحقق من النسخة المرخّصة الحالية، ومش حد قبول معتمد (VAL-016 / VAL-019).',
     temperatureReferenceC: 40,
     correctedIRMohm: correctedIR,
     basisAr: builtAfter1970
@@ -3129,6 +3428,7 @@ function insulationTestGuidance(motorData, testType) {
 
   const warnings = [
     SAFETY_WARNING,
+    ...contextWarnings,
     'اختبار العزل بجهد مستمر عالي: ممنوع على شخص غير مؤهل، وممنوع في جو فيه غازات/أبخرة قابلة للاشتعال.',
     'لو العزل منخفض جداً، ممنوع تعمل هاي-بوت أو اختبار نبضات — IEEE 43 و EASA بينصحوا بعدم اختبار الجهد العالي على عزل ضعيف.',
     'بعد الاختبار اللف بيفضل مشحون: التفريغ مش اختياري.',
@@ -3140,11 +3440,796 @@ function insulationTestGuidance(motorData, testType) {
     'IEEE 43-2013 / ANSI-EASA AR100 — تصحيح درجة الحرارة لـ 40°C و PI غير موثوق فوق 5000 ميجا أوم',
   ];
 
-  return { target, limits, steps, warnings, reference };
+  return { target, limits, steps, warnings, reference, context };
 }
 
 // ---------------------------------------------------------------------------
-// 11) التصدير
+// 11) تصنيف مصدر البيانات: كل مدخل وكل نتيجة كبيرة بياخد تصنيف + مصدر + وحدة + تاريخ
+//     (VAL-018). التصنيف مايتحولش لفوق أبداً: تقديري مايبقاش مقاس.
+// ---------------------------------------------------------------------------
+
+// نوع الحقل بيحدد التصنيف الافتراضي لما المستخدم يدخله بدون ما يعلن مصدره:
+//   nameplate   → لوحة البيانات (قيمة موثّقة من المصنع)
+//   measurement → قياس ميداني بالمعدة
+//   slot-area   → مساحة مجرى صافية مشتقة من هندسة مقاسة (تعريف DATA_DICTIONARY)
+//   declared    → تعريف/تحقق ميداني (توصيلة، عدد طبقات، مسارات)
+//   designed    → قرار تصميمي اختاره المستخدم
+const INPUT_PROV_SPEC = [
+  { field: 'powerKW', labelAr: 'القدرة المقننة', unit: 'kW', kind: 'nameplate' },
+  { field: 'voltageLineV', labelAr: 'جهد الخط', unit: 'V', kind: 'nameplate' },
+  { field: 'frequencyHz', labelAr: 'التردد', unit: 'Hz', kind: 'nameplate', assumption: 'AS-FREQ' },
+  { field: 'poles', labelAr: 'عدد الأقطاب', unit: 'قطب', kind: 'nameplate', assumption: 'AS-POLES', inferredByAssumption: true },
+  { field: 'ratedSpeedRpm', labelAr: 'السرعة المقننة', unit: 'rpm', kind: 'nameplate', assumption: 'AS-SLIP' },
+  { field: 'efficiency', labelAr: 'الكفاءة', unit: 'pu', kind: 'nameplate', assumption: 'AS-EFF' },
+  { field: 'powerFactor', labelAr: 'معامل القدرة', unit: 'pu', kind: 'nameplate', assumption: 'AS-PF' },
+  { field: 'connection', labelAr: 'التوصيلة (نجمة/دلتا)', unit: '—', kind: 'declared', assumption: 'AS-CONN' },
+  { field: 'windingType', labelAr: 'نوع اللف (عدد الطبقات)', unit: '—', kind: 'declared' },
+  { field: 'statorSlots', labelAr: 'عدد مجاري الاستاتور', unit: 'مجرى', kind: 'measurement' },
+  { field: 'statorBoreMm', labelAr: 'قطر التجويف', unit: 'mm', kind: 'measurement' },
+  { field: 'coreLengthMm', labelAr: 'طول الحديد', unit: 'mm', kind: 'measurement' },
+  { field: 'slotWidthMm', labelAr: 'عرض المجرى', unit: 'mm', kind: 'measurement' },
+  { field: 'slotAreaMm2', labelAr: 'مساحة المجرى الصافية', unit: 'mm²', kind: 'slot-area' },
+  { field: 'coilPitchSlots', labelAr: 'خطوة الملف', unit: 'مجرى', kind: 'designed', assumption: 'AS-PITCH' },
+  { field: 'parallelPaths', labelAr: 'المسارات المتوازية', unit: 'مسار', kind: 'declared', absent: 'base-case' },
+  { field: 'airgapFluxDensityT', labelAr: 'كثافة الفيض في الهواء البيني', unit: 'T', kind: 'designed', assumption: 'AS-BAV' },
+  { field: 'currentDensityAPerMm2', labelAr: 'كثافة التيار', unit: 'A/mm²', kind: 'designed', assumption: 'AS-J' },
+  { field: 'fillLimit', labelAr: 'حد ملء المجرى', unit: 'pu', kind: 'designed', absent: 'not-used' },
+  { field: 'emfFactor', labelAr: 'معامل القوة الدافعة', unit: 'pu', kind: 'designed', assumption: 'AS-EMF' },
+  { field: 'measuredResistanceOhm', labelAr: 'مقاومة الفاز المقاسة', unit: 'Ω', kind: 'measurement', absent: 'not-used' },
+  { field: 'oldWinding', labelAr: 'بيانات اللف القديم', unit: '—', kind: 'measurement', absent: 'not-used' },
+];
+
+const KIND_DEFAULT_PROV = {
+  nameplate: { classification: 'MEASURED', source: 'لوحة البيانات (أدخلها المستخدم)' },
+  measurement: { classification: 'MEASURED', source: 'قياس ميداني (أدخلها المستخدم)' },
+  'slot-area': { classification: 'CALCULATED', source: 'مشتقة من هندسة مقاسة (أدخلها المستخدم)' },
+  declared: { classification: 'MEASURED', source: 'تعريف أو تحقق ميداني (أدخله المستخدم)' },
+  designed: { classification: 'CALCULATED', source: 'قرار تصميمي (أدخله المستخدم)' },
+};
+
+function fieldSupplied(raw, field) {
+  if (!raw || typeof raw !== 'object') return false;
+  if (field === 'oldWinding') {
+    const o = raw.oldWinding;
+    return !!(o && isNum(o.turnsPerCoil) && isNum(o.strands) && isNum(o.diameterMm));
+  }
+  if (field === 'powerKW') return isNum(raw.powerKW) || isNum(raw.powerHP);
+  const v = raw[field];
+  if (isNum(v)) return true;
+  return typeof v === 'string' && v.trim() !== '';
+}
+
+// النتائج الكبيرة: كل واحدة بتاخد تصنيف CALCULATED، وأساسها أسوأ تصنيف في المدخلات اللي بترتكز عليها.
+const RESULT_PROV_SPEC = [
+  { path: 'electrical.phaseVoltageV', labelAr: 'جهد الفاز', unit: 'V', deps: ['voltageLineV', 'connection'] },
+  { path: 'electrical.emfPerPhaseV', labelAr: 'القوة الدافعة لكل فاز', unit: 'V', deps: ['voltageLineV', 'connection', 'emfFactor'] },
+  { path: 'electrical.lineCurrentA', labelAr: 'تيار الخط', unit: 'A', deps: ['powerKW', 'voltageLineV', 'efficiency', 'powerFactor'] },
+  { path: 'electrical.phaseCurrentA', labelAr: 'تيار الفاز', unit: 'A', deps: ['powerKW', 'voltageLineV', 'efficiency', 'powerFactor', 'connection'] },
+  { path: 'electrical.inputPowerKW', labelAr: 'قدرة الدخل', unit: 'kW', deps: ['powerKW', 'efficiency', 'powerFactor'] },
+  { path: 'electrical.ratedTorqueNm', labelAr: 'العزم المقنن', unit: 'N·m', deps: ['powerKW', 'ratedSpeedRpm'] },
+  { path: 'electrical.slipPercent', labelAr: 'الانزلاق', unit: '%', deps: ['frequencyHz', 'poles', 'ratedSpeedRpm'] },
+  { path: 'magnetic.airgapFluxDensityT', labelAr: 'كثافة الفيض في الهواء البيني', unit: 'T', deps: ['airgapFluxDensityT', 'poles', 'statorBoreMm', 'coreLengthMm'] },
+  { path: 'magnetic.fluxPerPoleWb', labelAr: 'الفيض لكل قطب', unit: 'Wb', deps: ['poles', 'statorBoreMm', 'coreLengthMm', 'airgapFluxDensityT'] },
+  { path: 'magnetic.polePitchMm', labelAr: 'خطوة القطب (مم)', unit: 'mm', deps: ['poles', 'statorBoreMm'] },
+  { path: 'magnetic.toothFluxDensityT', labelAr: 'كثافة الفيض في السن', unit: 'T', deps: ['slotWidthMm', 'statorSlots', 'coreLengthMm'] },
+  { path: 'winding.slotsPerPolePerPhase', labelAr: 'q (مجرى/قطب/فاز)', unit: 'مجرى/قطب/فاز', deps: ['statorSlots', 'poles'] },
+  { path: 'winding.polePitchSlots', labelAr: 'خطوة القطب', unit: 'مجرى', deps: ['statorSlots', 'poles'] },
+  { path: 'winding.coilPitchSlots', labelAr: 'خطوة الملف', unit: 'مجرى', deps: ['coilPitchSlots', 'statorSlots', 'poles', 'windingType'] },
+  { path: 'winding.windingFactor', labelAr: 'عامل اللف kw', unit: 'pu', deps: ['statorSlots', 'poles', 'coilPitchSlots', 'windingType'] },
+  { path: 'winding.turnsPerPhase', labelAr: 'لفات لكل فاز', unit: 'لفة', deps: ['voltageLineV', 'frequencyHz', 'statorBoreMm', 'coreLengthMm', 'airgapFluxDensityT'] },
+  { path: 'winding.turnsPerPath', labelAr: 'لفات لكل مسار', unit: 'لفة', deps: ['voltageLineV', 'frequencyHz', 'parallelPaths'] },
+  { path: 'winding.turnsPerCoil', labelAr: 'لفات لكل ملف', unit: 'لفة', deps: ['statorSlots', 'voltageLineV', 'frequencyHz'] },
+  { path: 'winding.conductorsPerSlot', labelAr: 'موصلات لكل مجرى', unit: 'موصل', deps: ['statorSlots', 'voltageLineV', 'frequencyHz'] },
+  { path: 'winding.wire.totalAreaMm2', labelAr: 'مقطع السلك الكلي', unit: 'mm²', deps: ['powerKW', 'voltageLineV', 'currentDensityAPerMm2', 'parallelPaths'] },
+  { path: 'winding.currentDensityAPerMm2', labelAr: 'كثافة التيار', unit: 'A/mm²', deps: ['powerKW', 'voltageLineV', 'currentDensityAPerMm2', 'parallelPaths'] },
+  { path: 'winding.slotFillFactor', labelAr: 'معامل ملء المجرى', unit: 'pu', deps: ['slotAreaMm2', 'statorSlots'] },
+  { path: 'winding.meanTurnLengthMm', labelAr: 'طول اللفة المتوسط', unit: 'mm', deps: ['coreLengthMm', 'poles', 'statorBoreMm'] },
+  { path: 'winding.resistancePerPhaseOhm20C', labelAr: 'مقاومة الفاز عند 20°م', unit: 'Ω', deps: ['statorSlots', 'poles', 'statorBoreMm', 'coreLengthMm', 'parallelPaths'] },
+  { path: 'winding.copperLossW', labelAr: 'فقد النحاس', unit: 'W', deps: ['powerKW', 'voltageLineV', 'statorSlots', 'poles'] },
+  { path: 'winding.copperMassKg', labelAr: 'وزن النحاس', unit: 'kg', deps: ['statorSlots', 'poles', 'statorBoreMm', 'coreLengthMm'] },
+];
+
+function readPath(obj, path) {
+  const parts = String(path).split('.');
+  let cur = obj;
+  for (const p of parts) {
+    if (cur === null || cur === undefined) return undefined;
+    cur = cur[p];
+  }
+  return cur;
+}
+
+/**
+ * بناء تصنيف المصدر لكل مدخل وكل نتيجة.
+ * @param {object} rawInput مدخلات المستخدم كما وصلت (بما فيها provenance / provenanceAt / measuredAt)
+ * @param {Array} assumptions الافتراضات المسجّلة من designWinding
+ * @param {object} design التصميم المحسوب
+ */
+function buildProvenance(rawInput, assumptions, design) {
+  const raw = rawInput || {};
+  const declared = (raw.provenance && typeof raw.provenance === 'object') ? raw.provenance : {};
+  const declaredAt = (raw.provenanceAt && typeof raw.provenanceAt === 'object') ? raw.provenanceAt : {};
+  const globalAt = (typeof raw.measuredAt === 'string' && raw.measuredAt) ? raw.measuredAt : null;
+  const assumedIds = new Set((assumptions || []).map((a) => a.id));
+  const inputs = {};
+
+  for (const spec of INPUT_PROV_SPEC) {
+    const supplied = fieldSupplied(raw, spec.field);
+    const at = declaredAt[spec.field] || ((spec.kind === 'nameplate' || spec.kind === 'measurement' || spec.kind === 'slot-area') ? globalAt : null);
+    const entry = { field: spec.field, fieldLabelAr: spec.labelAr, unit: spec.unit, used: true };
+    if (!supplied) {
+      if (spec.absent === 'not-used') {
+        inputs[spec.field] = Object.assign(entry, provEntry('UNKNOWN', null, spec.unit, null,
+          'مش مدخلة ومش مستخدمة في الحساب.'), { used: false });
+        continue;
+      }
+      if (spec.absent === 'base-case') {
+        inputs[spec.field] = Object.assign(entry, provEntry('CALCULATED', 'أساس المحرك (قيمة واحدة)',
+          spec.unit, null, 'المحرك بيمشي بمسار واحد لما مفيش تحديد من المستخدم.'));
+        continue;
+      }
+      const isInferred = !!spec.inferredByAssumption && assumedIds.has(spec.assumption);
+      inputs[spec.field] = Object.assign(entry, isInferred
+        ? provEntry('INFERRED', 'استنتاج المحرك من السرعة المقاسة', spec.unit, null,
+            'عدد الأقطاب مش مدخل؛ المحرك استنتجه من السرعة. راجع السرعة أو أدخل عدد الأقطاب من اللوحة.')
+        : provEntry('ESTIMATED', 'افتراضي المحرك (assumption)', spec.unit, null,
+            'القيمة مش من المستخدم؛ المحرك افترضها. ممنوع تتحول لمقاس.'));
+      continue;
+    }
+    const decl = declared[spec.field];
+    if (isProvClass(decl)) {
+      inputs[spec.field] = Object.assign(entry, provEntry(decl, 'تصنيف أعلنه المستخدم', spec.unit, at,
+        decl === 'MEASURED' ? 'المستخدم أعلن إن القيمة مقاسة.' : 'المستخدم أعلن التصنيف بنفسه.'));
+      continue;
+    }
+    const d = KIND_DEFAULT_PROV[spec.kind] || KIND_DEFAULT_PROV.measurement;
+    inputs[spec.field] = Object.assign(entry, provEntry(d.classification, d.source, spec.unit, at, null));
+  }
+
+  const results = {};
+  if (design) {
+    for (const spec of RESULT_PROV_SPEC) {
+      const value = readPath(design, spec.path);
+      if (value === undefined) continue;
+      const deps = (spec.deps || []).map((f) => (inputs[f] ? inputs[f].classification : 'UNKNOWN'));
+      const basis = worstProvenance(deps);
+      const entry = provEntry('CALCULATED', 'حساب المحرك (EQ)', spec.unit, null,
+        basis === 'MEASURED'
+          ? 'محسوبة من مدخلات مقاسة/معرّفة كلها.'
+          : 'محسوبة، لكن أساسها فيه مدخلات ' + PROVENANCE_LABELS_AR[basis] + '، فالنتيجة مش أقوى من أساسها.');
+      entry.basis = basis;
+      entry.basisLabelAr = PROVENANCE_LABELS_AR[basis];
+      entry.value = (typeof value === 'number') ? value : null;
+      results[spec.path] = Object.assign({ valueLabelAr: spec.labelAr }, entry);
+    }
+  }
+
+  const countBy = (map) => {
+    const out = { MEASURED: 0, CALCULATED: 0, INFERRED: 0, ESTIMATED: 0, UNKNOWN: 0 };
+    for (const k of Object.keys(map)) out[map[k].classification] += 1;
+    return out;
+  };
+  const inputCounts = countBy(inputs);
+  const resultCounts = countBy(results);
+  const estimatedInputs = Object.keys(inputs).filter((k) => inputs[k].used !== false &&
+    (inputs[k].classification === 'ESTIMATED' || inputs[k].classification === 'UNKNOWN'));
+  const inferredInputs = Object.keys(inputs).filter((k) => inputs[k].classification === 'INFERRED');
+  const parts = [];
+  parts.push('المدخلات: ' + inputCounts.MEASURED + ' مقاسة، ' + inputCounts.CALCULATED + ' محسوبة، ' +
+    inputCounts.INFERRED + ' مستنتجة، ' + inputCounts.ESTIMATED + ' تقديرية، ' + inputCounts.UNKNOWN + ' مجهولة.');
+  parts.push('النتائج: ' + Object.keys(results).length + ' قيمة محسوبة، منها ' +
+    Object.keys(results).filter((k) => results[k].basis !== 'MEASURED').length + ' أساسها فيه مدخلات مش مقاسة.');
+  if (estimatedInputs.length) parts.push('مدخلات افترضها المحرك: ' + estimatedInputs.join('، ') + '.');
+  if (inferredInputs.length) parts.push('مدخلات مستنتجة: ' + inferredInputs.join('، ') + '.');
+
+  return {
+    inputs,
+    results,
+    summary: {
+      inputs: inputCounts,
+      results: resultCounts,
+      estimatedInputs,
+      inferredInputs,
+      textAr: parts.join(' '),
+    },
+    noteAr: 'التصنيف بيوصف مصدر القيمة، مش دقتها. قيمة تقديرية مايتقالش عليها مقاسة أبداً، ' +
+      'والنتيجة المحسوبة مش أقوى من أضعف مدخل فيها.',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 12) بوابة مساحة المجرى واعتماد التصميم النهائي
+//     (VAL-003 / VAL-010: مفيش تصميم نهائي بدون مساحة مجرى صافية مقاسة أو مشتقة من قياس)
+// ---------------------------------------------------------------------------
+
+const SLOT_AREA_ACCEPTED_CLASSES = ['MEASURED', 'CALCULATED'];
+
+/**
+ * بوابة مساحة المجرى الصافية. مفيش أي قيمة افتراضية أو مقدّرة بتتعامل كأنها قياس.
+ * @param {object} rawInput مدخلات المستخدم
+ * @param {object} provenance مخرجات buildProvenance
+ */
+function slotAreaGate(rawInput, provenance) {
+  const raw = rawInput || {};
+  const v = raw.slotAreaMm2;
+  const entry = provenance && provenance.inputs ? provenance.inputs.slotAreaMm2 : null;
+  const cls = entry ? entry.classification : 'UNKNOWN';
+  const at = entry ? entry.at : null;
+
+  if (!isNum(v)) {
+    return {
+      id: 'GATE-SLOT-AREA', ok: false, status: 'missing', value: null, classification: 'UNKNOWN',
+      labelAr: 'مساحة المجرى الصافية',
+      detailAr: 'مساحة المجرى الصافية مش مدخلة. الحسابات الأولية ممكن تكمل، بس التصميم مايتعتمدش للتنفيذ ' +
+        'ومعامل ملء المجرى مايتحسبش. قِس عرض المجرى وعمقه واطرح العزل والبطانة والوتد، أو أدخل المساحة الصافية مباشرة.',
+    };
+  }
+  if (!(v > 0)) {
+    return {
+      id: 'GATE-SLOT-AREA', ok: false, status: 'invalid', value: v, classification: cls,
+      labelAr: 'مساحة المجرى الصافية',
+      detailAr: 'مساحة المجرى المدخلة غير صالحة (' + String(v) + '). لازم رقم أكبر من صفر.',
+    };
+  }
+  if (SLOT_AREA_ACCEPTED_CLASSES.indexOf(cls) < 0) {
+    return {
+      id: 'GATE-SLOT-AREA', ok: false, status: 'not-measured', value: v, classification: cls,
+      labelAr: 'مساحة المجرى الصافية',
+      detailAr: 'مساحة المجرى مصنّفة «' + (PROVENANCE_LABELS_AR[cls] || cls) + '»، ودي مش بيانات مقاسة. ' +
+        'التصنيف المقبول للاعتماد: مقاسة أو مشتقة من هندسة مقاسة. صحّح المصدر أو قِس المساحة فعلياً.',
+    };
+  }
+  return {
+    id: 'GATE-SLOT-AREA', ok: true, status: 'ok', value: v, classification: cls, at,
+    labelAr: 'مساحة المجرى الصافية',
+    detailAr: 'مساحة مجرى مصنّفة «' + PROVENANCE_LABELS_AR[cls] + '» ومستخدمة في حساب ملء المجرى.',
+  };
+}
+
+function approvalBlocker(code, labelAr, detailAr, fixAr) {
+  return { code, labelAr, detailAr, fixAr: fixAr || null };
+}
+
+/**
+ * اعتماد التصميم النهائي. أي بوابة حرجة فاشلة = ممنوع اعتماد للتنفيذ.
+ * الحسابات الأولية بتفضل موجودة، والاعتماد بس هو اللي بيتوقف.
+ * @param {object} args {design, input, provenance}
+ */
+function computeApproval(args) {
+  const design = args && args.design;
+  const raw = (args && args.input) || {};
+  const prov = args && args.provenance;
+  const gates = [];
+  const blockers = [];
+  const advisories = [];
+
+  if (!design || !design.winding || !design.electrical) {
+    return {
+      status: 'blocked', finalDesignAllowed: false, executionAllowed: false,
+      gates: [], blockers: [approvalBlocker('NO-DESIGN', 'مفيش تصميم', 'مفيش تصميم محسوب يتعتمد.')],
+      advisories: [],
+      textAr: 'مفيش تصميم محسوب، فمفيش اعتماد.',
+    };
+  }
+
+  const v = design.validation || { summary: { fail: 1 } };
+
+  // بوابة 1: التصميم اتحل بدون فشل
+  const converged = design.status === 'computed';
+  gates.push({
+    id: 'G-DESIGN', labelAr: 'تصميم محسوب', status: converged ? 'pass' : 'fail',
+    detailAr: converged ? 'حلقة التصحيح وصلت لحل يحقق القيود.' : 'التصميم مرفوض: حلقة التصحيح ماوصلتش لحل يحقق كل القيود.',
+  });
+  if (!converged) blockers.push(approvalBlocker('DESIGN-NOT-CONVERGED', 'التصميم مرفوض',
+    design.failureReason || 'التصميم مش محسوب بنجاح.', 'عدّل البيانات (مساحة مجرى أكبر، سلك أنحف، أقطاب/جهد مختلف).'));
+
+  // بوابة 2: صفر فحص حسابي فاشل
+  const failCount = (v.summary && v.summary.fail) || 0;
+  gates.push({
+    id: 'G-VALIDATION', labelAr: 'التحقق الحسابي', status: failCount === 0 ? 'pass' : 'fail',
+    detailAr: failCount === 0 ? 'كل الفحوص الحسابية نجحت أو اتحولت لتحذير.' : ('فيه ' + failCount + ' فحص فاشل.'),
+  });
+  if (failCount > 0) blockers.push(approvalBlocker('VALIDATION-FAIL', 'فحص حسابي فاشل',
+    'فيه ' + failCount + ' فحص فاشل في التحقق الحسابي.', 'راجع الفحوص الفاشلة في جدول التحقق.'));
+
+  // بوابة 3: مساحة المجرى
+  const slot = slotAreaGate(raw, prov);
+  gates.push({ id: slot.id, labelAr: slot.labelAr, status: slot.ok ? 'pass' : 'fail', detailAr: slot.detailAr });
+  if (!slot.ok) {
+    const code = slot.status === 'missing' ? 'SLOT-AREA-MISSING'
+      : slot.status === 'invalid' ? 'SLOT-AREA-INVALID' : 'SLOT-AREA-NOT-MEASURED';
+    blockers.push(approvalBlocker(code, 'مساحة المجرى الصافية', slot.detailAr,
+      'قِس المجرى (عرض × عمق مع خصم العزل والبطانة والوتد) وأدخل المساحة الصافية.'));
+  }
+
+  // بوابة 3ب: مراجعة تصنيع المجرى (VAL-010: مفيش حد ملء عام، والحكم بمراجعة موثقة)
+  const fillValue = design.winding.slotFillFactor;
+  const review = (raw.fillReview && typeof raw.fillReview === 'object') ? raw.fillReview : {};
+  const reviewRecorded = review.reviewed === true && !!review.reviewedBy && !!review.reviewedAt;
+  const fillLimitValue = isNum(review.limit) ? review.limit : null;
+  const limitSource = (review.limitSource && typeof review.limitSource === 'object') ? review.limitSource : null;
+  const limitDocumented = !!(limitSource && limitSource.document && limitSource.edition && limitSource.clause);
+  const deriv = design.winding.slotFillDerivation || {};
+  let fillGateStatus = 'fail';
+  let fillGateDetail;
+  let fillVerdict = null;
+  if (!isNum(fillValue)) {
+    fillGateDetail = 'معامل ملء المجرى غير محسوب لأن مساحة المجرى ناقصة، فمراجعة التصنيع مش ممكنة.';
+  } else if (!reviewRecorded) {
+    fillGateDetail = 'معامل الملء = ' + fillValue + ' (نحاس ' + (deriv.copperAreaPerSlotMm2 ?? '—') + ' مم² لكل مجرى ÷ ' +
+      (isNum(design.winding.slotAreaMm2) ? design.winding.slotAreaMm2 : '—') + ' مم² مساحة مجرى). ' +
+      'مفيش حكم آلي من حد ثابت: الاعتماد النهائي محتاج مراجعة تصنيع مسجلة (اسم المراجع وتاريخ المراجعة) ' +
+      'على بيانات المجرى والعزل وطريقة التصنيع.';
+  } else if (fillLimitValue !== null && !limitDocumented) {
+    fillGateDetail = 'فيه مراجعة مسجلة، لكن الحد المستخدم (' + fillLimitValue + ') من غير مصدر موثّق (مستند + إصدار + بند).';
+  } else if (fillLimitValue !== null && limitDocumented) {
+    fillVerdict = fillValue <= fillLimitValue ? 'pass' : 'fail';
+    fillGateStatus = fillVerdict;
+    fillGateDetail = 'مراجعة تصنيع مسجلة بواسطة ' + review.reviewedBy + ' بتاريخ ' + review.reviewedAt +
+      '. الحد المستخدم ' + fillLimitValue + ' من ' + limitSource.document + ' ' + limitSource.edition +
+      ' ' + limitSource.clause + '، والقيمة ' + fillValue + ' ← ' + (fillVerdict === 'pass' ? 'مطابقة للحد الموثّق' : 'أعلى من الحد الموثّق');
+  } else {
+    fillGateStatus = 'pass';
+    fillGateDetail = 'مراجعة تصنيع مسجلة بواسطة ' + review.reviewedBy + ' بتاريخ ' + review.reviewedAt +
+      ' بدون حد رقمي عام. القيمة ' + fillValue + ' ات راجعتها هندسياً على بيانات المجرى والعزل وطريقة التصنيع.';
+  }
+  gates.push({ id: 'G-SLOT-FILL', labelAr: 'مراجعة تصنيع المجرى', status: fillGateStatus, detailAr: fillGateDetail });
+  if (fillGateStatus !== 'pass') {
+    const code = !isNum(fillValue) ? 'SLOT-FILL-NOT-COMPUTABLE'
+      : !reviewRecorded ? 'SLOT-FILL-REVIEW-REQUIRED'
+        : (fillLimitValue !== null && !limitDocumented) ? 'SLOT-FILL-LIMIT-UNSOURCED'
+          : 'SLOT-FILL-ABOVE-DOCUMENTED-LIMIT';
+    blockers.push(approvalBlocker(code, 'مراجعة تصنيع المجرى', fillGateDetail,
+      !reviewRecorded ? 'سجّل مراجعة التصنيع: اسم المراجع وتاريخها بعد مراجعة المجرى والعزل وطريقة الإدخال.'
+        : 'استخدم حد من مستند موثّق (مستند + إصدار + بند) أو راجع التصميم بدون حد رقمي عام.'));
+  }
+
+  // بوابة 4: التوصيلة صريحة (VAL-012)
+  const connGiven = raw.connection === 'star' || raw.connection === 'delta';
+  gates.push({
+    id: 'G-CONNECTION', labelAr: 'التوصيلة صريحة', status: connGiven ? 'pass' : 'fail',
+    detailAr: connGiven ? ('التوصيلة محددة: ' + (raw.connection === 'star' ? 'نجمة' : 'دلتا') + '.')
+      : 'التوصيلة مش محددة، والمحرك افترض نجمة. التوصيلة بتحدد جهد الفاز وعدد اللفات.',
+  });
+  if (!connGiven) blockers.push(approvalBlocker('CONNECTION-ASSUMED', 'التوصيلة مش محددة',
+    'المحرك افترض نجمة بدون تعريف من المستخدم.', 'حدّد نجمة أو دلتا من لوحة المحرك.'));
+
+  // بوابة 5: عدد الطبقات معرّف (VAL-004 / VAL-007)
+  const layersGiven = raw.windingType === 'single-layer' || raw.windingType === 'double-layer';
+  gates.push({
+    id: 'G-LAYERS', labelAr: 'نوع اللف معرّف', status: layersGiven ? 'pass' : 'fail',
+    detailAr: layersGiven ? ('نوع اللف محدد: ' + (raw.windingType === 'single-layer' ? 'طبقة واحدة' : 'طبقتين') + '.')
+      : 'نوع اللف مش محدد، والمحرك افترض طبقتين. عدد الطبقات بيغيّر عدد الملفات والمجموعات.',
+  });
+  if (!layersGiven) blockers.push(approvalBlocker('LAYERS-ASSUMED', 'نوع اللف مش محدد',
+    'المحرك افترض لفّة طبقتين بدون تعريف من المستخدم.', 'حدّد طبقة واحدة أو طبقتين من اللف القديم/الحديد.'));
+
+  // بوابة 6: التردد معرّف (VAL-001)
+  const freqGiven = isNum(raw.frequencyHz);
+  gates.push({
+    id: 'G-FREQUENCY', labelAr: 'التردد معرّف', status: freqGiven ? 'pass' : 'fail',
+    detailAr: freqGiven ? ('التردد محدد: ' + raw.frequencyHz + ' هرتز.') : 'التردد مش محدد، والمحرك افترض 50 هرتز.',
+  });
+  if (!freqGiven) blockers.push(approvalBlocker('FREQUENCY-ASSUMED', 'التردد مش محدد',
+    'المحرك افترض 50 هرتز.', 'حدّد تردد الشبكة (50 أو 60 هرتز).'));
+
+  // بوابة 7: المسارات المتوازية منمذجة ومعتمدة (VAL-011)
+  const paths = (design.winding && design.winding.parallelPaths) || 1;
+  const pathsOk = paths === 1 || FEATURES.parallelPaths === true;
+  gates.push({
+    id: 'G-PARALLEL-PATHS', labelAr: 'المسارات المتوازية',
+    status: pathsOk ? 'pass' : 'fail',
+    detailAr: paths === 1 ? 'مسار واحد: مفيش حاجة تحتاج نمذجة فروع.'
+      : (FEATURES.parallelPaths ? 'المسارات مفتوحة والنموذج لازم يثبت التوصيل.' : FEATURES.parallelPathsDisabledReasonAr),
+  });
+  if (!pathsOk) blockers.push(approvalBlocker('PARALLEL-PATHS-DISABLED', 'المسارات المتوازية معطّلة',
+    FEATURES.parallelPathsDisabledReasonAr, 'استخدم مسار واحد (series) أو انتظر تفعيل الميزة بعد الاعتماد الهندسي.'));
+
+  // بوابة 8: مفيش مدخل حرج مجهول التصنيف (VAL-018)
+  const criticalFields = ['powerKW', 'voltageLineV', 'statorSlots', 'statorBoreMm', 'coreLengthMm', 'slotAreaMm2'];
+  const unknownCritical = criticalFields.filter((f) => prov && prov.inputs && prov.inputs[f] && prov.inputs[f].classification === 'UNKNOWN');
+  gates.push({
+    id: 'G-PROVENANCE', labelAr: 'تصنيف المدخلات الحرجة',
+    status: unknownCritical.length === 0 ? 'pass' : 'fail',
+    detailAr: unknownCritical.length === 0 ? 'كل المدخلات الحرجة ليها تصنيف مصدر.'
+      : ('مدخلات حرجة مجهولة التصنيف: ' + unknownCritical.join('، ') + '.'),
+  });
+  if (unknownCritical.length) blockers.push(approvalBlocker('PROVENANCE-UNKNOWN', 'تصنيف مصدر ناقص',
+    'مدخلات حرجة بدون تصنيف مصدر: ' + unknownCritical.join('، ') + '.', 'حدّد مصدر كل قيمة حرجة.'));
+
+  // ملاحظات (مش حاجبة): قيم افترضها المحرك أو حدود غير متحقق منها
+  const est = (prov && prov.summary && prov.summary.estimatedInputs) || [];
+  const softAssumed = est.filter((f) => ['efficiency', 'powerFactor', 'ratedSpeedRpm', 'airgapFluxDensityT',
+    'currentDensityAPerMm2', 'coilPitchSlots', 'fillLimit', 'emfFactor'].indexOf(f) >= 0);
+  if (softAssumed.length) {
+    advisories.push('قيم افترضها المحرك ومسجّلة كتقديرية (مش حاجبة للاعتماد بس لازم تتراجع): ' + softAssumed.join('، ') + '.');
+  }
+  advisories.push('معامل ملء المجرى معروض كقيمة بدون حكم آلي: مفيش حد قبول عام (0.40 أو غيره) في النسخة 0.2.0. ' +
+    'الحد بيتحدد بمراجعة تصنيع موثقة حسب نوع التصميم والعزل وطريقة الإدخال (VAL-010 / VAL-019).');
+  advisories.push('الحد الهندسي المستخدم في حلقة التصحيح هو إن مساحة النحاس ماتزيدش عن مساحة المجرى الصافية (ملء ≤ 1.0)، ' +
+    'وده حد استحالة هندسية مش حد قبول تصنيع.');
+
+  const blocked = blockers.length > 0 && (blockers.some((b) => b.code === 'DESIGN-NOT-CONVERGED' || b.code === 'VALIDATION-FAIL'));
+  const status = blocked ? 'blocked' : (blockers.length ? 'preliminary' : 'approved');
+  const textAr = status === 'approved'
+    ? 'التصميم معتمد للتنفيذ من ناحية الحساب: كل بوابات الاعتماد الحرجة نجحت. ' +
+      'ده اعتماد حسابي، ومش إثبات إن الملف صالح للتشغيل: الاختبار الفعلي مسؤولية فني مؤهل.'
+    : status === 'preliminary'
+      ? 'حسابات أولية فقط: التصميم ممنوع يتعتمد للتنفيذ لحد ما البوابات دي تتحل: ' +
+        blockers.map((b) => b.labelAr).join('، ') + '.'
+      : 'التصميم مرفوض: ' + blockers.map((b) => b.labelAr).join('، ') + '.';
+
+  return {
+    status,
+    finalDesignAllowed: status === 'approved',
+    executionAllowed: status === 'approved',
+    gates,
+    blockers,
+    advisories,
+    slotFill: {
+      value: isNum(fillValue) ? fillValue : null,
+      copperAreaPerSlotMm2: deriv.copperAreaPerSlotMm2 ?? null,
+      slotAreaMm2: isNum(design.winding.slotAreaMm2) ? design.winding.slotAreaMm2 : null,
+      limit: fillLimitValue,
+      limitSource: limitDocumented ? limitSource : null,
+      reviewedBy: reviewRecorded ? review.reviewedBy : null,
+      reviewedAt: reviewRecorded ? review.reviewedAt : null,
+      verdict: fillVerdict,
+      noteAr: 'مفيش حد قبول عام لملء المجرى. القيمة معروضة، والحكم بيتسجل بمراجعة تصنيع موثقة.',
+    },
+    textAr,
+    noteAr: 'الاعتماد هنا حسابي/هندسي على البيانات المسجلة، ومش اختبار فعلي ولا تصريح سلامة (VAL-017 / VAL-020).',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 13) نموذج المسارات المتوازية (VAL-011) — مبني ومُختبر، والميزة معطّلة افتراضياً
+//     كل مسار: لفات، EMF من مجموع أطوار الملفات الفعلي، مقاومة، تيار، فقد نحاس.
+// ---------------------------------------------------------------------------
+
+const PP_TOL_EMF = 0.005;   // 0.5% اختلاف مسموح بين المسارات
+const PP_TOL_DEG = 0.5;     // 0.5° كهربية اختلاف مسموح في طور الـEMF
+const PP_TOL_R = 0.005;     // 0.5% اختلاف مقاومة
+const PP_TOL_KW = 0.01;     // 1% بين نموذج الأطوار والصيغة التحليلية
+
+function phasorCoils(design) {
+  const st = slotTable(design);
+  const Z = design.winding.slots;
+  const alpha = design.winding.electricalAngleDeg * D2R;
+  const tau = design.winding.polePitchSlots;
+  const denom = Math.abs(Math.sin((alpha * tau) / 2)) || 1;
+  const byPhase = { U: [], V: [], W: [] };
+  for (const c of st.coils) {
+    // خطوة الملف الفعلية من جدول المجاري (مش من قيمة المدخل): طبقة واحدة = خطوة كاملة
+    const span = mod(c.toSlot - c.fromSlot, Z) || Z;
+    const pitchWeight = Math.abs(Math.sin((alpha * span) / 2)) / denom;
+    const row = st.slots[c.fromSlot - 1];
+    const sign = row ? (row.upper ? row.upper.sign : (row.side ? row.side.sign : 0)) : 0;
+    const th = alpha * ((c.fromSlot - 1) + span / 2);
+    const s = sign || 1;
+    (byPhase[c.phase] || (byPhase[c.phase] = [])).push({
+      coil: c.coil, group: c.group, fromSlot: c.fromSlot, toSlot: c.toSlot, span,
+      turns: c.turns, sign: s,
+      re: s * Math.cos(th) * pitchWeight,
+      im: s * Math.sin(th) * pitchWeight,
+    });
+  }
+  return { byPhase, alpha };
+}
+
+function sumPhasor(coils) {
+  let re = 0, im = 0, turns = 0;
+  for (const c of coils) { re += c.re * c.turns; im += c.im * c.turns; turns += c.turns; }
+  return { re, im, turns, mag: Math.sqrt(re * re + im * im), phaseDeg: Math.atan2(im, re) * 180 / Math.PI };
+}
+
+/** عامل اللف محسوب من مجموع أطوار الملفات الفعلية في جدول المجاري (تحقق مستقل من kd×kp). */
+function windingFactorFromPhasors(design) {
+  const { byPhase } = phasorCoils(design);
+  const out = {};
+  for (const ph of ['U', 'V', 'W']) {
+    const s = sumPhasor(byPhase[ph] || []);
+    out[ph] = { kw: s.turns ? s.mag / s.turns : 0, phaseDeg: s.phaseDeg, turns: s.turns };
+  }
+  const kw = (out.U.kw + out.V.kw + out.W.kw) / 3;
+  return { kw: roundTo(kw, 6), phases: out };
+}
+
+/**
+ * نموذج فروع المسارات المتوازية.
+ * @param {object} design تصميم محسوب من designWinding
+ * @returns {object} {supported, ok, paths, checks, ...}
+ */
+function parallelPathModel(design) {
+  const empty = {
+    supported: false, ok: false, parallelPaths: 1, paths: [], checks: [],
+    phasorWindingFactor: null, resistanceEqOhm: null, copperLossW: null,
+    noteAr: '',
+  };
+  if (!design || !design.winding || !design.basis || !design.magnetic) {
+    return Object.assign({}, empty, { noteAr: 'مفيش تصميم محسوب يتبني عليه نموذج الفروع.' });
+  }
+  const w = design.winding, b = design.basis, m = design.magnetic, e = design.electrical;
+  const a = Math.max(1, Math.round(w.parallelPaths || 1));
+  let coils;
+  try { coils = phasorCoils(design); } catch (err) {
+    return Object.assign({}, empty, { parallelPaths: a, noteAr: 'جدول المجاري مش قابل للبناء: ' + (err.messageAr || err.message) });
+  }
+  const { byPhase } = coils;
+  const groupsPerPhase = w.groupsPerPhase;
+  const layers = w.layers;
+
+  const kwPh = windingFactorFromPhasors(design);
+  const base = { parallelPaths: a, phasorWindingFactor: kwPh.kw, phasorPhases: kwPh.phases };
+
+  const unsupported = (whyAr) => Object.assign({}, empty, base, {
+    checks: [{ id: 'PP-00', name: 'دعم النوع', status: 'fail', detailAr: whyAr }],
+    noteAr: whyAr,
+  });
+
+  if (!Number.isInteger(a) || a < 1) return unsupported('عدد المسارات لازم يكون عدد صحيح ≥ 1، والقيمة: ' + String(w.parallelPaths) + '.');
+  if (a > groupsPerPhase) return unsupported('عدد المسارات ' + a + ' أكبر من مجموعات الفاز ' + groupsPerPhase + '.');
+  if (groupsPerPhase % a !== 0) {
+    return unsupported('مجموعات الفاز (' + groupsPerPhase + ') مش بتتقسم بالتساوي على ' + a + ' مسار، فالمسارات هتختلف في الـEMF.');
+  }
+  if (layers === 'single-layer' && a > 1) {
+    return unsupported('لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة في النسخة 0.2.0.');
+  }
+
+  // توزيع المجموعات على المسارات: بالتناوب (group index % a) — كل مسار بياخد مجموعات متساوية ومتباعدة 180° كهربية.
+  const paths = [];
+  for (const ph of ['U', 'V', 'W']) {
+    const list = (byPhase[ph] || []).slice();
+    const groupIds = [];
+    for (const c of list) if (groupIds.indexOf(c.group) < 0) groupIds.push(c.group);
+    groupIds.sort((x, z) => x - z);
+    for (let k = 0; k < a; k += 1) {
+      const myGroups = groupIds.filter((g, i) => (i % a) === k);
+      const myCoils = list.filter((c) => myGroups.indexOf(c.group) >= 0);
+      const s = sumPhasor(myCoils);
+      const kwPath = s.turns ? s.mag / s.turns : 0;
+      const emfV = 4.44 * b.frequencyHz * m.fluxPerPoleWb * s.turns * kwPath;
+      const r = resistancePerPhase({
+        turnsPerPhase: Math.max(1, s.turns), meanTurnMm: w.meanTurnLengthMm,
+        areaMm2: w.wire.totalAreaMm2, temperatureC: 20,
+      }).r20Ohm;
+      paths.push({
+        phase: ph, path: k + 1, groups: myGroups, coils: myCoils.length, turns: s.turns,
+        kwPath: roundTo(kwPath, 6), emfV: roundTo(emfV, 4), emfPhaseDeg: roundTo(s.phaseDeg, 4),
+        rOhm: r, currentA: roundTo((e.phaseCurrentA || 0) / a, 4),
+      });
+    }
+  }
+
+  const checks = [];
+  const push = (id, name, pass, detail) => checks.push({ id, name, status: pass ? 'pass' : 'fail', detailAr: detail });
+  const span = (arr) => (arr.length ? Math.max.apply(null, arr) - Math.min.apply(null, arr) : 0);
+  const rel = (arr) => {
+    const mx = Math.max.apply(null, arr), mn = Math.min.apply(null, arr);
+    return mx === 0 ? 0 : (mx - mn) / mx;
+  };
+
+  for (const ph of ['U', 'V', 'W']) {
+    const set = paths.filter((p) => p.phase === ph);
+    push('PP-01-' + ph, 'تساوي عدد الملفات في المسارات (' + ph + ')',
+      rel(set.map((p) => p.coils)) <= 1e-9, 'ملفات: ' + set.map((p) => p.coils).join(' / '));
+    push('PP-02-' + ph, 'تساوي اللفات في المسارات (' + ph + ')',
+      rel(set.map((p) => p.turns)) <= 1e-9, 'لفات: ' + set.map((p) => p.turns).join(' / '));
+    push('PP-03-' + ph, 'تساوي القوة الدافعة بين المسارات (' + ph + ')',
+      rel(set.map((p) => p.emfV)) <= PP_TOL_EMF, 'EMF: ' + set.map((p) => p.emfV).join(' / ') + ' فولت');
+    push('PP-04-' + ph, 'تطابق طور القوة الدافعة (' + ph + ')',
+      span(set.map((p) => p.emfPhaseDeg)) <= PP_TOL_DEG, 'طور: ' + set.map((p) => p.emfPhaseDeg).join(' / ') + '°');
+    push('PP-05-' + ph, 'تساوي مقاومة المسارات (' + ph + ')',
+      rel(set.map((p) => p.rOhm)) <= PP_TOL_R, 'مقاومة: ' + set.map((p) => p.rOhm).join(' / ') + ' أوم');
+  }
+
+  // تقاسم التيار: المسارات المتساوية بتاخد نفس التيار، وأي اختلاف في الـEMF/المقاومة بيعمل تيار تعادلي.
+  const allCurrents = paths.map((p) => p.currentA);
+  const rPerPath = paths.filter((p) => p.phase === 'U').map((p) => p.rOhm);
+  const rEq = rPerPath.length ? rPerPath[0] / a : null;
+  const cuLoss = paths.reduce((acc, p) => acc + p.currentA * p.currentA * p.rOhm, 0);
+  const cuLossRef = 3 * (e.phaseCurrentA || 0) * (e.phaseCurrentA || 0) * (rEq || 0);
+  push('PP-06', 'تقاسم التيار بين المسارات',
+    rel(allCurrents) <= 1e-9, 'تيار المسار: ' + roundTo(allCurrents[0] || 0, 4) + ' أمبير لكل مسار من ' + a + '.');
+  push('PP-07', 'فقد النحاس محسوب من المسارات',
+    Math.abs(cuLoss - cuLossRef) <= Math.max(0.01, cuLossRef * 0.005),
+    'من المسارات: ' + roundTo(cuLoss, 2) + ' واط، ومن المقاومة المكافئة: ' + roundTo(cuLossRef, 2) + ' واط.');
+  push('PP-08', 'نموذج الأطوار يطابق عامل اللف التحليلي',
+    Math.abs(kwPh.kw - w.windingFactor) <= PP_TOL_KW,
+    'من الأطوار: ' + kwPh.kw + '، تحليلي (kd×kp): ' + w.windingFactor + '.');
+  const emfSeries = 4.44 * b.frequencyHz * m.fluxPerPoleWb * w.turnsPerPhase * w.windingFactor;
+  const emfPerPath = paths.filter((p) => p.phase === 'U').map((p) => p.emfV);
+  push('PP-09', 'القوة الدافعة للمسار تساوي جهد الفاز المطلوب',
+    emfPerPath.length > 0 && rel(emfPerPath.concat([e.phaseVoltageV])) <= 0.02,
+    'EMF للمسار: ' + (emfPerPath[0] || 0) + ' فولت، جهد الفاز: ' + e.phaseVoltageV + ' فولت، ' +
+    'والمتسلسل الكلي: ' + roundTo(emfSeries, 2) + ' فولت.');
+
+  const ok = checks.every((c) => c.status === 'pass');
+  return {
+    supported: true,
+    ok,
+    parallelPaths: a,
+    paths,
+    checks,
+    phasorWindingFactor: kwPh.kw,
+    phasorPhases: kwPh.phases,
+    resistanceEqOhm: rEq === null ? null : roundTo(rEq, 4),
+    copperLossW: roundTo(cuLoss, 2),
+    emfPerPathV: emfPerPath.length ? emfPerPath[0] : null,
+    noteAr: ok
+      ? 'نموذج الفروع متسق حسابياً لعدد ' + a + ' مسار: لفات متساوية، EMF متساوية ومتطابقة الطور، مقاومة متساوية، وتقاسم تيار متساوٍ.'
+      : 'نموذج الفروع لقى اختلاف بين المسارات. التصميم ده مايتعتمدش.',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 14) اختبار مؤشر الاستقطاب PI = R10/R1 (EQ-021)
+//     PI مربوط بقراءات عزل فعلية. مفيش حد قبول عام بدون مرجع موثّق (VAL-016 / VAL-019).
+// ---------------------------------------------------------------------------
+
+const PI_REFERENCES = [
+  'IEC 60034-27-4:2018 — قياس مقاومة العزل ومؤشر الاستقطاب للآلات الدوارة بقدرة اسمية 750 واط فأعلى (نطاق النشر).',
+  'IEEE Std 43-2013 — IEEE-SA بتعرضه Inactive-Reserved، ومشروع P43 هو البديل. لازم التحقق من الإصدار الحالي قبل أي حد قبول.',
+];
+
+const PI_EVIDENCE_STILL_REQUIRED = [
+  'قيمة مقاومة العزل المطلقة مقابل الحد الأدنى المنطبق على نوع اللف وجهد الآلة (مش PI لوحده).',
+  'اتجاه القراءة مع الزمن (هل بتزيد ولا بتنقص) ومقارنتها بقياسات سابقة للمحرك نفسه.',
+  'مقارنة الفازات الثلاثة مع بعض (فرق كبير بين فاز وفاز عيب موضعي).',
+  'الفحص البصري للعزل والحديد والأطراف، وحالة الرطوبة والتلوث.',
+  'اختبارات تكميلية عند اللزوم (نبضات/تفريغ جزئي) بجهاز وفني مؤهل.',
+];
+
+function piReadings(input) {
+  const d = input || {};
+  const missing = [];
+  if (!isNum(d.r1Mohm)) missing.push({ field: 'r1Mohm', labelAr: 'مقاومة العزل عند دقيقة واحدة (R1)' });
+  if (!isNum(d.r10Mohm)) missing.push({ field: 'r10Mohm', labelAr: 'مقاومة العزل عند 10 دقايق (R10)' });
+  return missing;
+}
+
+/** PI = R10 / R1 من قراءتين مقاستين. القراءتين إلزاميتين، ومفيش أي قيمة افتراضية. */
+function piFromReadings(input) {
+  const d = input || {};
+  const missing = piReadings(d);
+  if (missing.length) {
+    return {
+      ok: false, status: 'insufficient-data', pi: null, missing,
+      detailAr: 'PI محتاج قراءتين مقاستين: R1 عند دقيقة و R10 عند 10 دقايق. الناقص: ' +
+        missing.map((m) => m.labelAr).join('، ') + '.',
+    };
+  }
+  if (!(d.r1Mohm > 0) || !(d.r10Mohm > 0)) {
+    return { ok: false, status: 'invalid', pi: null, missing: [], detailAr: 'قراءات العزل لازم تكون أكبر من صفر.' };
+  }
+  const pi = d.r10Mohm / d.r1Mohm;
+  return {
+    ok: true, status: 'computed', pi: roundTo(pi, 3), piRaw: pi,
+    r1Mohm: d.r1Mohm, r10Mohm: d.r10Mohm,
+    equationAr: 'PI = R10 / R1 = ' + d.r10Mohm + ' / ' + d.r1Mohm + ' = ' + roundTo(pi, 3),
+    detailAr: 'مؤشر الاستقطاب محسوب من قراءتين مقاستين لنفس اللف.',
+  };
+}
+
+/**
+ * تقييم PI: الانطباق + التحذيرات + الحكم (الحكم بس مع مرجع حد موثّق).
+ * @param {object} input {r1Mohm, r10Mohm, windingType, ratedPowerW, voltageV, insulationClass,
+ *                        temperatureC, testVoltageV, r1AtMin, r10AtMin, phase, testDate, threshold}
+ */
+function piAssessment(input) {
+  const d = input || {};
+  const warnings = [];
+  const reasons = [];
+  const readings = piFromReadings(d);
+  const thresholdRef = d.threshold && isNum(d.threshold.value) ? d.threshold : null;
+  const thresholdVerified = !!(thresholdRef && thresholdRef.standard && thresholdRef.edition &&
+    thresholdRef.clause && thresholdRef.verified === true);
+
+  const out = {
+    status: readings.status,
+    pi: readings.ok ? readings.pi : null,
+    equationAr: readings.ok ? readings.equationAr : null,
+    readings: {
+      r1Mohm: isNum(d.r1Mohm) ? d.r1Mohm : null,
+      r10Mohm: isNum(d.r10Mohm) ? d.r10Mohm : null,
+      r1AtMin: isNum(d.r1AtMin) ? d.r1AtMin : null,
+      r10AtMin: isNum(d.r10AtMin) ? d.r10AtMin : null,
+      temperatureC: isNum(d.temperatureC) ? d.temperatureC : null,
+      testVoltageV: isNum(d.testVoltageV) ? d.testVoltageV : null,
+      phase: d.phase || null,
+      testDate: d.testDate || null,
+    },
+    applicability: { level: 'applicable', reasonsAr: reasons },
+    threshold: null,
+    verdict: null,
+    piAloneSufficient: false,
+    evidenceStillRequired: PI_EVIDENCE_STILL_REQUIRED.slice(),
+    warnings,
+    missing: readings.missing || [],
+    references: PI_REFERENCES.slice(),
+    noteAr: '',
+  };
+
+  // سياق الاختبار (VAL-015): مفيش افتراضي صامت
+  if (!isNum(d.temperatureC)) warnings.push('حرارة اللف وقت القياس مش مسجلة: PI حساس للحرارة، والقراءة بدون حرارة مش قابلة للمقارنة.');
+  if (!isNum(d.testVoltageV)) warnings.push('جهد الاختبار المستمر مش محدد: جهد الاختبار بيتحدد من النسخة المعتمدة لنوع اللف وجهد الآلة، مفيش افتراضي صامت.');
+  if (d.windingType !== 'form' && d.windingType !== 'random') {
+    warnings.push('شكل اللف (عشوائي/مشكّل) مش محدد: انطباق PI وحدوده بيتوقفوا على نوع اللف.');
+    out.applicability.level = 'limited';
+    reasons.push('نوع اللف مش معروف.');
+  }
+  if (isNum(d.r1AtMin) && isNum(d.r1AtMin) && d.r1AtMin !== 1) {
+    warnings.push('زمن قراءة R1 مسجل ' + d.r1AtMin + ' دقيقة مش دقيقة واحدة: PI معرّف عند دقيقة و10 دقايق.');
+  }
+  if (isNum(d.r10AtMin) && d.r10AtMin !== 10) {
+    warnings.push('زمن قراءة R10 مسجل ' + d.r10AtMin + ' دقيقة مش 10 دقايق: PI معرّف عند دقيقة و10 دقايق.');
+  }
+
+  if (!readings.ok) {
+    out.noteAr = readings.detailAr + ' مفيش PI ومفيش حكم على العزل.';
+    return out;
+  }
+
+  // انطباق حسب قدرة الآلة (نطاق IEC 60034-27-4)
+  const ratedW = isNum(d.ratedPowerW) ? d.ratedPowerW : (isNum(d.powerKW) ? d.powerKW * 1000 : null);
+  if (ratedW !== null && ratedW < 750) {
+    out.applicability.level = 'out-of-scope';
+    reasons.push('قدرة الآلة ' + roundTo(ratedW, 0) + ' واط، ونطاق IEC 60034-27-4 بيبدأ من 750 واط.');
+    warnings.push('المحرك خارج نطاق IEC 60034-27-4 المنشور (750 واط فأعلى): PI هنا قراءة استرشادية مش اختبار معياري.');
+  }
+  if (d.windingType === 'random' && isNum(d.voltageV) && d.voltageV <= 1000) {
+    if (out.applicability.level === 'applicable') out.applicability.level = 'limited';
+    reasons.push('لف عشوائي منخفض الجهد: قيمة PI التشخيصية محدودة.');
+    warnings.push('في اللف العشوائي منخفض الجهد، PI أقل حساسية من مقاومة العزل المطلقة والاتجاه مع الزمن: ' +
+      'متعتبرهوش دليل سلامة، واقراه مع IR المطلق ومقارنة الفازات.');
+  }
+  if (d.windingType === 'form') {
+    reasons.push('لف مشكّل: PI أنسب للتشخيص، ويُقرأ مع IR المصحح لدرجة 40°م.');
+  }
+
+  // حدود استخدام القراءة نفسها
+  if (d.r1Mohm > 5000) {
+    out.status = 'not-usable';
+    warnings.push('R1 أعلى من 5000 ميجا أوم: PI في المدى ده غير موثوق (حد الجهاز/المدى)، ومينفعش يتبني عليه حكم.');
+  }
+  if (d.r1Mohm < 1) {
+    out.status = 'not-usable';
+    warnings.push('R1 أقل من 1 ميجا أوم: العزل منخفض جداً. ممنوع هاي-بوت أو اختبار جهد عالي، والقراءة نفسها هي الدليل.');
+  }
+  if (d.r10Mohm < d.r1Mohm) {
+    warnings.push('R10 أقل من R1: القراءة بتنقص مع الزمن. راجع الرطوبة والتلوث ونظافة السطح قبل أي استنتاج.');
+  }
+  if (out.status === 'not-usable') {
+    out.noteAr = 'PI محسوب (' + out.pi + ') بس القراءة نفسها مش صالحة لبناء حكم عليها. ' +
+      'PI لوحده مش دليل على سلامة العزل، ولازم فحص فني ومقاومة عزل مطلقة.';
+    return out;
+  }
+
+  // الحد: بس بمرجع موثّق (VAL-019)
+  if (thresholdRef && thresholdVerified) {
+    out.threshold = {
+      value: thresholdRef.value, standard: thresholdRef.standard, edition: thresholdRef.edition,
+      clause: thresholdRef.clause, verified: true,
+      marginPct: roundTo(((out.pi - thresholdRef.value) / thresholdRef.value) * 100, 1),
+    };
+    out.verdict = out.pi >= thresholdRef.value ? 'pass' : 'fail';
+  } else {
+    out.verdict = null;
+    out.threshold = thresholdRef
+      ? { value: thresholdRef.value, standard: thresholdRef.standard || null, edition: thresholdRef.edition || null, clause: thresholdRef.clause || null, verified: false }
+      : null;
+    warnings.push('مفيش حد قبول موثّق لـPI (معيار + إصدار + بند/جدول + تحقق من النسخة المرخّصة): ' +
+      'الرقم محسوب ومعروض، بس مفيش حكم نجاح/فشل. الحدود الشائعة (2.0 أو 1.5) مرتبطة بفئة العزل والنسخة المعتمدة، ومش حد عام.');
+  }
+
+  out.noteAr = 'PI = ' + out.pi + '. PI لوحده مش دليل على سلامة العزل: لازم مقاومة عزل مطلقة واتجاهها مع الزمن ' +
+    'ومقارنة الفازات وفحص فني. أي حكم هنا على القراءة مش على المحرك.';
+  return out;
+}
+
+
+// ---------------------------------------------------------------------------
+// 15) التصدير
 // ---------------------------------------------------------------------------
 
 /** جدول المعادلات المرجعي — كل معرّف له شرح كامل في README-engine.md */
@@ -3171,12 +4256,28 @@ const EQUATIONS = [
   { id: 'EQ-20', formula: 'T = 9550 × P_kW / n', unit: 'N·m' },
 ];
 
+/**
+ * معادلات 0.2.0 خارج جدول EQUATIONS المحفوظ (20 معادلة) لعدم كسر واجهة الجدول الحالية.
+ * الواجهة بتدمج الاتنين لو حبت: EQUATIONS.concat(EXTRA_EQUATIONS).
+ */
+const EXTRA_EQUATIONS = [
+  { id: 'EQ-21', formula: 'PI = R10 / R1', unit: '—', source: 'EQ-021 (حزمة المعرفة) / IEC 60034-27-4' },
+  { id: 'EQ-22', formula: 'E_path = 4.44 × f × Φ × T_path × kw_path', unit: 'V', source: 'EQ-007 مع لفات المسار الواحد' },
+  { id: 'EQ-23', formula: 'R_eq = R_path / a', unit: 'Ω', source: 'مسارات متوازية متساوية' },
+  { id: 'EQ-24', formula: 'P_cu = Σ_paths I_path² × R_path × 3', unit: 'W', source: 'EQ-018 مع الفروع' },
+];
+
 const MEI = {
   version: ENGINE_VERSION,
   name: ENGINE_NAME,
+  revisionNote: ENGINE_REVISION_NOTE_AR,
   safetyWarning: SAFETY_WARNING,
   separationNote: SEPARATION_NOTE,
   equations: EQUATIONS,
+  extraEquations: EXTRA_EQUATIONS,
+  features: FEATURES,
+  provenanceClasses: PROVENANCE_CLASSES,
+  provenanceLabelsAr: PROVENANCE_LABELS_AR,
   standardWireDiameters: STANDARD_WIRE_DIAMETERS_MM,
   computeSyncSpeed,
   slipFromSpeed,
@@ -3206,6 +4307,15 @@ const MEI = {
   connectionData,
   faultDiagnosis,
   insulationTestGuidance,
+  buildProvenance,
+  worstProvenance,
+  slotAreaGate,
+  computeApproval,
+  parallelPathModel,
+  windingFactorFromPhasors,
+  piFromReadings,
+  piAssessment,
+  piReferences: PI_REFERENCES,
   MEIError,
 };
 
@@ -3218,7 +4328,7 @@ if (typeof window !== 'undefined') {
 })();
 </script><script>
 /* ==========================================================================
-   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.1.0)
+   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.2.0)
    التوقيع الحقيقي: بارامترات منفصلة، وكل التجميع بيحصل هنا.
    ========================================================================== */
 "use strict";
@@ -3257,6 +4367,26 @@ function designInput(data, meas) {
   inp.efficiency = nn(data.efficiency);
   inp.powerFactor = nn(data.powerFactor);
   inp.currentDensityAPerMm2 = nn(data.currentDensityAPerMm2);
+  /* 0.2.0: تصنيف مصدر مساحة المجرى + تاريخ القياس + قراءات العزل */
+  if (data.slotAreaProvenance) inp.provenance = { slotAreaMm2: data.slotAreaProvenance };
+  /* مراجعة تصنيع المجرى: بدونها مفيش اعتماد نهائي (مفيش حد ملء عام) */
+  const frBy = data.fillReviewBy ? String(data.fillReviewBy).trim() : "";
+  const frAt = data.fillReviewDate ? String(data.fillReviewDate).trim() : "";
+  if (frBy || frAt || data.fillLimitValue || data.fillLimitDoc) {
+    inp.fillReview = { reviewed: !!(frBy && frAt), reviewedBy: frBy || null, reviewedAt: frAt || null };
+    if (nn(data.fillLimitValue) !== null) inp.fillReview.limit = nn(data.fillLimitValue);
+    const docRaw = data.fillLimitDoc ? String(data.fillLimitDoc).trim() : "";
+    if (docRaw) {
+      const parts = docRaw.split("|").map(function (x) { return x.trim(); });
+      inp.fillReview.limitSource = { document: parts[0] || null, edition: parts[1] || null, clause: parts[2] || null };
+    }
+  }
+  if (data.measureDate) inp.measuredAt = String(data.measureDate);
+  if (nn(meas.ir1Mohm) !== null) inp.r1Mohm = nn(meas.ir1Mohm);
+  if (nn(meas.ir10Mohm) !== null) inp.r10Mohm = nn(meas.ir10Mohm);
+  if (nn(meas.irTestVoltageV) !== null) inp.irTestVoltageV = nn(meas.irTestVoltageV);
+  if (data.irWindingType) inp.irWindingType = data.irWindingType;
+  if (data.insulationClass) inp.insulationClass = data.insulationClass;
   if (data.connection) inp.connection = data.connection;
   if (data.windingType) inp.windingType = data.windingType;
   const or = nn(meas.oldTurnsPerCoil), os = nn(meas.oldStrands), od = nn(meas.oldDiameterMm);
@@ -3265,6 +4395,101 @@ function designInput(data, meas) {
   if (nn(meas.temperatureC)) inp.temperatureC = nn(meas.temperatureC);
   Object.keys(inp).forEach(function (k) { if (inp[k] === null) delete inp[k]; });
   return inp;
+}
+
+/* ---------- 0.2.0: الاعتماد، تصنيف المصدر، واختبار PI ---------- */
+function provLabel(cls) {
+  const m = {
+    MEASURED: bi("مقاسة", "Measured"), CALCULATED: bi("محسوبة", "Calculated"),
+    INFERRED: bi("مستنتجة", "Inferred"), ESTIMATED: bi("تقديرية", "Estimated"), UNKNOWN: bi("مجهولة", "Unknown")
+  };
+  return m[cls] || bi(String(cls), String(cls));
+}
+function approvalText(ap) {
+  if (!ap) return { ar: "", en: "" };
+  if (ap.status === "approved") return { ar: "معتمد للتنفيذ (حسابياً)", en: "Approved for execution (calculation)" };
+  if (ap.status === "preliminary") return { ar: "حسابات أولية: غير معتمد للتنفيذ", en: "Preliminary: not approved" };
+  return { ar: "مرفوض: غير معتمد", en: "Rejected: not approved" };
+}
+function pushApprovalSections(out, d) {
+  const ap = d.approval;
+  if (!ap) return;
+  const lab = approvalText(ap);
+  out.sections.push(S(bi("اعتماد التصميم", "Design approval"), [
+    [bi("الحالة", "Status"), bi(lab.ar, lab.en)],
+    [bi("مسموح بالتنفيذ", "Execution allowed"), ap.executionAllowed ? bi("نعم", "Yes") : bi("لا", "No")],
+    [bi("الخلاصة", "Summary"), bi(ap.textAr, ap.textAr)],
+    [bi("ملاحظة", "Note"), bi(ap.noteAr, ap.noteAr)]
+  ]));
+  out.sections.push(ST(bi("بوابات الاعتماد", "Approval gates"),
+    [bi("البوابة", "Gate"), bi("الحالة", "Status"), bi("التفصيل", "Detail")],
+    (ap.gates || []).map(function (g) {
+      return [bi(g.labelAr, g.labelAr), bi(g.status === "pass" ? "ناجحة" : "فاشلة", g.status === "pass" ? "Pass" : "Fail"), bi(g.detailAr, g.detailAr)];
+    })));
+  if (ap.blockers && ap.blockers.length) {
+    out.sections.push(ST(bi("اللي بيمنع الاعتماد", "Approval blockers"),
+      [bi("المانع", "Blocker"), bi("التفصيل", "Detail"), bi("الحل", "Fix")],
+      ap.blockers.map(function (b) {
+        return [bi(b.labelAr, b.labelAr), bi(b.detailAr, b.detailAr), bi(b.fixAr || "—", b.fixAr || "—")];
+      })));
+  }
+  if (ap.advisories && ap.advisories.length) {
+    out.sections.push(TXT(bi("ملاحظات على الاعتماد", "Approval advisories"),
+      bi(ap.advisories.map(function (x) { return "• " + x; }).join("\n"), ap.advisories.join("\n"))));
+  }
+}
+function pushProvenanceSections(out, d) {
+  const pr = d.provenance;
+  if (!pr) return;
+  out.sections.push(ST(bi("تصنيف مصدر المدخلات", "Input provenance"),
+    [bi("المدخل", "Input"), bi("التصنيف", "Class"), bi("المصدر", "Source"), bi("التاريخ", "Date"), bi("الوحدة", "Unit")],
+    Object.keys(pr.inputs).map(function (k) {
+      const e = pr.inputs[k];
+      const cls = e.used === false ? bi("غير مستخدمة", "Not used") : provLabel(e.classification);
+      return [bi(e.fieldLabelAr || k, e.fieldLabelAr || k), cls,
+        bi(e.source || "—", e.source || "—"), e.at || "—", e.unit || "—"];
+    })));
+  out.sections.push(ST(bi("تصنيف مصدر النتائج", "Result provenance"),
+    [bi("النتيجة", "Result"), bi("التصنيف", "Class"), bi("الأساس", "Basis"), bi("القيمة", "Value"), bi("الوحدة", "Unit")],
+    Object.keys(pr.results).map(function (k) {
+      const e = pr.results[k];
+      return [bi(e.valueLabelAr || k, e.valueLabelAr || k), provLabel(e.classification),
+        provLabel(e.basis), num(e.value, 4), e.unit || "—"];
+    })));
+  out.sections.push(TXT(bi("ملخص تصنيف المصدر", "Provenance summary"),
+    bi(pr.summary.textAr + "\n" + pr.noteAr, pr.summary.textAr + "\n" + pr.noteAr)));
+}
+function pushPiSections(out, pi) {
+  if (!pi) return;
+  const stMap = {
+    "insufficient-data": bi("بيانات ناقصة", "Insufficient data"),
+    invalid: bi("قراءات غير صالحة", "Invalid readings"),
+    "not-usable": bi("القراءة غير صالحة لبناء حكم", "Not usable"),
+    computed: bi("محسوب", "Computed")
+  };
+  const appl = pi.applicability.level === "applicable" ? bi("منطبق", "Applicable")
+    : pi.applicability.level === "limited" ? bi("محدود", "Limited") : bi("خارج النطاق", "Out of scope");
+  const verdict = pi.verdict === null
+    ? bi("مفيش حكم: محتاج حد قبول موثّق", "No verdict: documented threshold required")
+    : bi(pi.verdict === "pass" ? "مطابق للحد الموثّق" : "أقل من الحد الموثّق", pi.verdict);
+  out.sections.push(S(bi("اختبار العزل: مؤشر الاستقطاب PI", "Insulation: polarisation index"), [
+    [bi("الحالة", "Status"), stMap[pi.status] || bi(pi.status, pi.status)],
+    [bi("PI", "PI"), pi.pi === null ? "—" : num(pi.pi, 2)],
+    [bi("المعادلة", "Equation"), pi.equationAr || "—"],
+    [bi("انطباق الاختبار", "Applicability"), appl],
+    [bi("أسباب الانطباق", "Applicability reasons"), bi((pi.applicability.reasonsAr || []).join("\n") || "—", (pi.applicability.reasonsAr || []).join("\n") || "—")],
+    [bi("الحكم", "Verdict"), verdict],
+    [bi("الحد الموثّق", "Documented threshold"), pi.threshold
+      ? (pi.threshold.value + " — " + (pi.threshold.standard || "") + " " + (pi.threshold.edition || "") + " " + (pi.threshold.clause || "") + (pi.threshold.verified ? "" : " (غير متحقق)"))
+      : "—"],
+    [bi("PI لوحده كافي؟", "PI alone sufficient?"), bi("لا. PI لوحده مش دليل على سلامة العزل.", "No. PI alone is not evidence the insulation is sound.")],
+    [bi("أدلة مطلوبة كمان", "Still required"), bi((pi.evidenceStillRequired || []).map(function (x, i) { return (i + 1) + ". " + x; }).join("\n"), (pi.evidenceStillRequired || []).join("\n"))],
+    [bi("المراجع", "References"), bi((pi.references || []).join("\n"), (pi.references || []).join("\n"))]
+  ]));
+  if (pi.warnings && pi.warnings.length) {
+    out.sections.push(TXT(bi("تحذيرات PI", "PI warnings"),
+      bi(pi.warnings.map(function (w) { return "• " + w; }).join("\n"), pi.warnings.join("\n"))));
+  }
 }
 
 /* ---------- تحويل مخرجات المحرك إلى أقسام عرض ---------- */
@@ -3307,6 +4532,8 @@ function computeDesign(out, data, meas) {
 
   const d = res.design;
   out.rawDesign = d;
+  out.approval = d.approval || null;
+  out.provenance = d.provenance || null;
   const b = d.basis, e = d.electrical, m = d.magnetic, w = d.winding, c = d.connection || {};
 
   out.sections.push(S(bi("أساس الحساب", "Calculation basis"), [
@@ -3355,9 +4582,16 @@ function computeDesign(out, data, meas) {
     [bi("المقطع الكلي", "Total area"), num(w.wire.totalAreaMm2, 4) + " mm²"],
     [bi("كثافة التيار", "Current density"), num(w.currentDensityAPerMm2, 3) + " A/mm²"],
     [bi("نحاس لكل مجرى", "Copper per slot"), num(w.copperAreaPerSlotMm2, 3) + " mm²"],
-    [bi("مساحة المجرى", "Slot area"), w.slotAreaMm2 ? num(w.slotAreaMm2, 2) + " mm²" : "—"],
-    [bi("معامل ملء المجرى", "Slot fill factor"), w.slotFillFactor === null || w.slotFillFactor === undefined ? "—" : num(w.slotFillFactor, 3)],
-    [bi("حد الملء", "Fill limit"), num(w.fillLimit, 2)],
+    [bi("مساحة المجرى الصافية", "Net slot area"), w.slotAreaMm2 ? num(w.slotAreaMm2, 2) + " mm²" : "—"],
+    [bi("مساحة النحاس في المجرى", "Copper area per slot"), num(w.copperAreaPerSlotMm2, 3) + " mm²"],
+    [bi("معامل ملء المجرى", "Slot fill factor"), w.slotFillFactor === null || w.slotFillFactor === undefined ? "—" : num(w.slotFillFactor, 4)],
+    [bi("طريقة حساب الملء", "Fill derivation"), w.slotFillDerivation ? bi(w.slotFillDerivation.formulaAr, w.slotFillDerivation.formulaAr) : "—"],
+    [bi("حد الملء", "Fill limit"), w.fillLimit === null || w.fillLimit === undefined
+      ? bi("مفيش حد عام: الحكم بمراجعة تصنيع موثقة", "No general limit: recorded review decides")
+      : num(w.fillLimit, 3)],
+    [bi("مراجعة تصنيع المجرى", "Manufacturability review"), (d.approval && d.approval.slotFill && d.approval.slotFill.reviewedBy)
+      ? bi("مسجلة: " + d.approval.slotFill.reviewedBy + " — " + d.approval.slotFill.reviewedAt, "Recorded")
+      : bi("مش مسجلة", "Not recorded")],
     [bi("طول اللفة المتوسط", "Mean turn length"), num(w.meanTurnLengthMm, 1) + " mm"],
     [bi("مقاومة الفاز 20°م", "Phase resistance @20°C"), num(w.resistancePerPhaseOhm20C, 4) + " Ω"],
     [bi("طول النحاس للفاز", "Copper length per phase"), num(w.copperLengthPerPhaseM, 2) + " m"],
@@ -3436,6 +4670,9 @@ function computeDesign(out, data, meas) {
     });
     out.checkSummary = v.summary;
   }
+  pushApprovalSections(out, d);
+  pushProvenanceSections(out, d);
+  if (d.insulation) pushPiSections(out, d.insulation);
 }
 
 function computeAnalysis(out, data, meas) {
@@ -3575,6 +4812,19 @@ function computeTests(out, data, meas) {
 
   out.warnings = (g.warnings || []).slice();
   out.reference = g.reference || [];
+  /* 0.2.0: PI مربوط بقراءات العزل الفعلية */
+  const pi = M.piAssessment({
+    r1Mohm: nn(meas.ir1Mohm), r10Mohm: nn(meas.ir10Mohm),
+    r1AtMin: 1, r10AtMin: 10,
+    windingType: data.irWindingType, voltageV: nn(data.voltageLineV),
+    ratedPowerW: nn(data.powerKW) ? nn(data.powerKW) * 1000 : (nn(data.powerHP) ? nn(data.powerHP) * 746 : null),
+    insulationClass: data.insulationClass,
+    temperatureC: nn(meas.temperatureC),
+    testVoltageV: nn(meas.irTestVoltageV),
+    testDate: data.measureDate || null
+  });
+  pushPiSections(out, pi);
+  out.pi = pi;
 }
 
 /* توافق خلفي: بعض الشاشات بتنادي callEngine */
@@ -3593,7 +4843,7 @@ const DEFAULT_SETTINGS = {
   lang: "ar",
   year: YEAR_NOW,
   font: "normal",
-  built: "0.1.0",
+  built: "0.2.0",
   contact: { phone: "", email: "", website: "", address: "" },
   profile: { name: "", workshop: "", voltage: 380, frequency: 50, poles: 4 }
 };
@@ -4127,6 +5377,9 @@ function fieldHTML(f, stage, val, svc) {
           ' data-field="' + f.id + '" data-stage="' + stage + '" data-type="multi" ' +
           'style="width:16px;height:16px;accent-color:var(--accent)">' + esc(optLabel(o)) + "</label>";
       }).join("") + "</div>";
+  } else if (f.type === "date") {
+    ctrl = '<input id="' + id + '" type="date" data-field="' + f.id + '" data-stage="' + stage + '" data-type="text" ' +
+      'value="' + esc(val || "") + '">';
   } else if (f.type === "textarea") {
     ctrl = '<textarea id="' + id + '" data-field="' + f.id + '" data-stage="' + stage + '" data-type="text" ' +
       'placeholder="' + esc(LANG === "ar" ? "ملاحظات إضافية..." : "Additional notes...") + '">' + esc(val || "") + "</textarea>";
@@ -4373,6 +5626,19 @@ function stepResult(st) {
       "</div>";
   }
 
+  if (res.approval) {
+    const ap = res.approval;
+    const acls = ap.status === "approved" ? "ok" : ap.status === "preliminary" ? "warn" : "danger";
+    const alab = approvalText(ap);
+    head += '<div class="note ' + acls + '"><h4>' + esc(L(alab)) + "</h4><p>" + escMix(ap.textAr) + "</p>" +
+      ((ap.blockers && ap.blockers.length)
+        ? '<ul class="small" style="margin:6px 0 0;padding-inline-start:18px">' + ap.blockers.map(function (b) {
+            return "<li><b>" + esc(b.labelAr) + ":</b> " + escMix(b.detailAr) +
+              (b.fixAr ? ' <i class="faint">(' + escMix(b.fixAr) + ")</i>" : "") + "</li>";
+          }).join("") + "</ul>"
+        : "") + "</div>";
+  }
+
   let warns = "";
   if (res.warnings && res.warnings.length) {
     warns = '<div class="panel"><div class="panel-h"><h2>' + esc(t("result.warnings")) + "</h2></div>" +
@@ -4578,7 +5844,9 @@ function viewReport(id) {
     '<div><span>' + esc(t("report.rev")) + ':</span> <bdi dir="ltr">' + esc("R" + m.rev) + "</bdi></div>" +
     '<div><span>' + esc(t("report.date")) + ':</span> <bdi dir="ltr">' + esc(fmtDate(m.date)) + "</bdi></div>" +
     "<div><span>" + esc(t("report.service")) + ":</span> " + esc(t("svc." + m.service + ".t")) + "</div>" +
-    "<div><span>" + esc(t("save.name")) + ":</span> " + esc(m.name) + "</div></div>";
+    "<div><span>" + esc(t("save.name")) + ":</span> " + esc(m.name) + "</div>" +
+    (res && res.approval ? "<div><span>" + esc(LANG === "ar" ? "الاعتماد" : "Approval") + ":</span> " +
+      esc(L(approvalText(res.approval))) + "</div>" : "") + "</div>";
 
   const table = function (rows, emptyMsg) {
     if (!rows.length) return '<p class="empty-note">' + esc(emptyMsg) + "</p>";
@@ -5175,7 +6443,7 @@ function viewAbout() {
     '<span class="badge ' + (engineConnected() ? "ok" : "warn") + '">' +
     (engineConnected() ? "MEI v" + engineVersion() : "—") + "</span></div>" +
     "<p class='small'>" + esc(engineConnected() ? t("about.engineReal") : t("about.engineStub")) + "</p>" +
-    '<p class="tiny faint ltr" style="margin:0">window.MEI · computeSyncSpeed, slipFromSpeed, standardWireFromArea, designWinding, validateDesign, slotTable, phaseDistribution, connectionData, faultDiagnosis, insulationTestGuidance</p></div>' +
+    '<p class="tiny faint ltr" style="margin:0">window.MEI · computeSyncSpeed, slipFromSpeed, standardWireFromArea, designWinding, validateDesign, slotTable, phaseDistribution, connectionData, faultDiagnosis, insulationTestGuidance, computeApproval, slotAreaGate, buildProvenance, parallelPathModel, piFromReadings, piAssessment</p></div>' +
 
     '<div class="panel"><div class="panel-h"><h2>' + esc(t("about.offline")) + "</h2></div>" +
     "<p class='small'>" + esc(t("about.offlineBody")) + "</p>" +
