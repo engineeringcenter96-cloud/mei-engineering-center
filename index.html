@@ -16,7 +16,7 @@
 <meta name="color-scheme" content="dark">
 <style>
 /* ==========================================================================
-   MOTOR ENGINEERING INTELLIGENCE — v0.1
+   MOTOR ENGINEERING INTELLIGENCE — v0.2.2
    كل الأنماط مضمّنة. لا خطوط ولا مكتبات من الإنترنت.
    ========================================================================== */
 :root{
@@ -1538,9 +1538,9 @@ const F = {
     hintAr:"عمق المجرى بالكاليبر. مع عرض المجرى بيخلّي المحرك يتحقق إن مساحة المجرى محسوبة من أبعاد مقاسة فعلاً (شرط الاعتماد).",
     hintEn:"Slot depth measured with a caliper. With slot width it proves the net area came from measured dimensions."},
   slotAreaProfileMeasured: {type:"select", stage:"data", required:false, options:OPT.yesno,
-    ar:"المساحة محسوبة من أبعاد قِستها؟", en:"Area derived from dimensions you measured?",
-    hintAr:"اختار «نعم» بس لو مساحة المجرى طلعت من عرض وعمق قستهم بنفسك. ده بديل عن إدخال العرض والعمق في التطبيق، وبيسمح باعتماد المساحة المحسوبة.",
-    hintEn:"Choose yes only if the area came from dimensions you measured yourself."},
+    ar:"المساحة محسوبة من أبعاد قِستها؟ (إقرار بدون تحقق)", en:"Area derived from dimensions you measured? (declaration, not verified)",
+    hintAr:"مسار احتياطي أضعف. الأفضل تدخل «عرض المجرى» و«عمقه» — ساعتها المحرك يتحقق من الحساب بنفسه ويقارن الصافي بالخام. لو اخترت «نعم» هنا، القبول قائم على إقرارك إن الأبعاد كانت مقاسة، ومفيش تحقق آلي، والملاحظة دي بتظهر في التصميم والتقرير.",
+    hintEn:"Weaker fallback. Prefer entering slot width and depth: the engine then verifies the arithmetic. Yes here means acceptance rests on your declaration, with no automated check."},
   fillReviewBy: {type:"text", stage:"data", required:false,
     ar:"مين راجع تصنيع المجرى؟", en:"Slot manufacturability reviewed by",
     hintAr:"اسم المهندس/الفني اللي راجع إن اللف يدخل المجرى فعلاً (بيانات المجرى + العزل + طريقة الإدخال). بدون مراجعة مسجلة، التصميم يفضل «حسابات أولية» ومايتعمدش للتنفيذ.",
@@ -1583,8 +1583,8 @@ const F = {
     hintEn:"Select every symptom you see. The engine ranks faults from symptoms plus measurements."},
   testType: {type:"select", stage:"data", required:true, options:OPT.testType,
     ar:"نوع اختبار العزل", en:"Insulation test",
-    hintAr:"النسخة 0.1 بتغطي مقاومة العزل و PI و DAR. الهاي-بوت والنبضات محتاجة جهاز وفني مؤهل.",
-    hintEn:"v0.1 covers IR, PI and DAR. Hi-pot and surge need an instrument and a qualified technician."},
+    hintAr:"النسخة 0.2.2 بتغطي مقاومة العزل و PI و DAR. الهاي-بوت والنبضات محتاجة جهاز وفني مؤهل.",
+    hintEn:"v0.2.2 covers IR, PI and DAR. Hi-pot and surge need an instrument and a qualified technician."},
   irWindingType: {type:"select", stage:"data", required:false, options:OPT.irwtype,
     ar:"شكل اللف", en:"Winding form",
     hintAr:"لف عشوائي (سلك ملفوف مباشرة) أو مشكّل — بيغيّر الحد الأدنى لمقاومة العزل.",
@@ -1732,13 +1732,13 @@ function crossMissing(serviceId, data, meas) {
 </script>
 <script id="mei-engine">
 /* ==========================================================================
-   MEI — Engineering Winding Design Engine v0.2.0 (المحرك الحقيقي، مضمّن كما وصل)
+   MEI — Engineering Winding Design Engine v0.2.2 (المحرك الحقيقي، مضمّن كما وصل)
    ES module أصلي → ملفوف في IIFE عشان window.MEI يشتغل من ملف واحد أوفلاين.
    ========================================================================== */
 (function(){
 "use strict";
 /**
- * MEI — Engineering Winding Design Engine  (v0.1.0)
+ * MEI — Engineering Winding Design Engine  (v0.2.2)
  * محرك التصميم الهندسي للف اللفات — المحركات الحثية ثلاثية الأوجه
  *
  * وحدة خالصة (pure): لا I/O، لا مؤقتات، لا حالة مشتركة، لا مكتبات خارجية.
@@ -1750,19 +1750,19 @@ function crossMissing(serviceId, data, meas) {
  * لا شيء هنا يثبت أن ملفاً فعلياً صالح للتشغيل. الاختبار الفعلي مسؤولية فني مؤهل.
  */
 
-const ENGINE_VERSION = '0.2.1';
+const ENGINE_VERSION = '0.2.2';
 const ENGINE_NAME = 'MEI Engineering Winding Design Engine';
 
 /**
- * سجل التغييرات 0.2.0 (أربع إصلاحات هندسية، من غير حذف أي ميزة شغالة):
- * 1) بوابة مساحة المجرى الصافية: التصميم النهائي مرفوض بدون مساحة مجرى مقاسة أو مشتقة من قياس.
- * 2) المسارات المتوازية: نموذج فروع حقيقي (لفات / EMF / مقاومة / تقاسم تيار / فقد نحاس) والميزة معطّلة افتراضياً.
- * 3) تصنيف مصدر كل قيمة (MEASURED / CALCULATED / INFERRED / ESTIMATED / UNKNOWN) مع المصدر والوحدة والتاريخ.
- * 4) اختبار PI = R10/R1 من قراءات عزل فعلية، مع شروط الانطباق والتحذيرات، ومن غير حد قبول عام بدون مرجع موثّق.
+ * سجل التغييرات (من غير حذف أي ميزة شغالة):
+ * 0.2.0 — بوابة مساحة المجرى الصافية، المسارات المتوازية معطّلة مع نموذج فروع مُختبر،
+ *         تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.
+ * 0.2.1 — بوابة مساحة المجرى بقت تفحص أبعاد المجرى نفسها مش تصنيف المساحة بس.
+ * 0.2.2 — إقرار الأبعاد بقى مسار احتياطي معلن كأضعف (بدون تحقق آلي)، والنسخة اتوحّدت في كل النصوص.
  */
 const ENGINE_REVISION_NOTE_AR =
-  '0.2.1: بوابة مساحة المجرى بتفحص أبعاد المجرى نفسها، مسارات متوازية معطّلة، ' +
-  'تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.';
+  '0.2.2: بوابة مساحة المجرى بتفحص أبعاد المجرى نفسها، والإقرار مسار احتياطي أضعف ومعلن، ' +
+  'مسارات متوازية معطّلة، تصنيف مصدر لكل قيمة، واختبار PI مربوط بقراءات العزل الفعلية.';
 
 const SAFETY_WARNING =
   'تحذير سلامة: أي إجراء كهربائي هنا قراءة وفحص بصري فقط لحد ما فني مؤهل يعتمده. ' +
@@ -1838,7 +1838,7 @@ function mod(a, n) {
 const FEATURES = {
   parallelPaths: false,
   parallelPathsDisabledReasonAr:
-    'المسارات المتوازية معطّلة في النسخة 0.2.0. النموذج الحسابي للفروع مبني ومُختبر، ' +
+    'المسارات المتوازية معطّلة في النسخة 0.2.2. النموذج الحسابي للفروع مبني ومُختبر، ' +
     'لكن توزيع المجموعات على المسارات وتقاسم التيار والتوصيل الفيزيائي محتاج اعتماد مهندس مختص ' +
     'قبل ما يطلع منه تصميم نهائي. استخدم مسار واحد (series) دلوقتي.',
 };
@@ -2321,7 +2321,7 @@ function buildDesignFromState(state) {
   design.slotTable = slotTable(design).summary;
   design.phaseDistribution = phaseDistribution(design).summary;
   design.validation = validateDesign(design, input);
-  // تصنيف المصدر والاعتماد (0.2.0)
+  // تصنيف المصدر والاعتماد (0.2.x)
   design.provenance = buildProvenance(state.raw, state.assumptions, design);
   design.slotAreaGate = slotAreaGate(state.raw, design.provenance);
   design.approval = computeApproval({ design, input: state.raw, provenance: design.provenance });
@@ -2442,7 +2442,7 @@ function designWinding(input) {
         ...warnings,
         `q = ${roundTo(q, 3)} (مجرى/قطب/فاز): لازم يكون عدد صحيح ≥ 2 لِلفّ ثلاثي الأوجه منتظم. ` +
           `العدد ده مش بيطلع صحيح — يعني المجاري ${Z} مش مناسبة لـ${poles} قطب بلفّة عددية صحيحة. ` +
-          'الحل: تأكيد عدد المجاري والقطب من الحديد نفسه، أو استخدام لفّة كسرية (بره نطاق النسخة 0.1).',
+          'الحل: تأكيد عدد المجاري والقطب من الحديد نفسه، أو استخدام لفّة كسرية (بره نطاق النسخة 0.2.2).',
       ],
     };
   }
@@ -3366,7 +3366,7 @@ function insulationTestGuidance(motorData, testType) {
   const t = String(testType || 'ir1').toLowerCase();
   if (!SUPPORTED_TESTS.includes(t)) {
     throw new MEIError('E_INPUT',
-      `نوع الاختبار «${testType}» غير مدعوم في النسخة 0.1. المتاح: ${SUPPORTED_TESTS.join(' / ')}. ` +
+      `نوع الاختبار «${testType}» غير مدعوم في النسخة 0.2.2. المتاح: ${SUPPORTED_TESTS.join(' / ')}. ` +
       'اختبار النبضات (surge) والهاي-بوت محتاجين جهاز وفني مؤهل ومش جزء من الموديول.', { testType });
   }
 
@@ -3688,9 +3688,10 @@ function slotAreaGate(rawInput, provenance) {
   if (width !== null && !measured(profile.widthClassification)) weakDims.push('عرض المجرى (' + profile.widthClassification + ')');
   if (depth !== null && !measured(profile.depthClassification)) weakDims.push('عمق المجرى (' + profile.depthClassification + ')');
 
-  const mk = (ok, status, detailAr, basis) => ({
+  const mk = (ok, status, detailAr, basis, verification) => ({
     id: 'GATE-SLOT-AREA', ok, status, value: isNum(v) ? v : null, classification: cls, at,
-    labelAr: 'مساحة المجرى الصافية', basis: basis || null, profile,
+    labelAr: 'مساحة المجرى الصافية', basis: basis || null,
+    verification: verification || 'declaration-only', profile,
     detailAr,
   });
 
@@ -3709,7 +3710,8 @@ function slotAreaGate(rawInput, provenance) {
   }
   if (cls === 'MEASURED') {
     return mk(true, 'ok',
-      'مساحة مجرى مقاسة مباشرة (المستخدم أعلن إنها قياس). مستخدمة في حساب ملء المجرى.', 'direct-measurement');
+      'مساحة مجرى أعلن المستخدم إنها مقاسة مباشرة. القبول هنا قائم على إقراره، مش على تحقق آلي. ' +
+      'الأفضل إدخال عرض المجرى وعمقه كمان عشان المحرك يتحقق من الحساب.', 'direct-measurement', 'declaration-only');
   }
 
   // cls === CALCULATED: المساحة عملية حسابية، فالبوابة بتفحص أبعاد المجرى اللي اتحسبت منها.
@@ -3727,16 +3729,19 @@ function slotAreaGate(rawInput, provenance) {
     }
     return mk(true, 'ok',
       'مساحة المجرى محسوبة من أبعاد مقاسة: عرض ' + width + ' مم × عمق ' + depth + ' مم = ' + gross +
-      ' مم² خام، والصافي ' + v + ' مم² بعد خصم العزل والبطانة والوتد.', 'measured-profile');
+      ' مم² خام، والصافي ' + v + ' مم² بعد خصم العزل والبطانة والوتد. ' +
+      'المحرك تحقق من الاتساق (الصافي أقل من الخام)، والأبعاد نفسها مدخلة كقياس.', 'measured-profile', 'engine-checked');
   }
   if (declaredProfile) {
     return mk(true, 'ok',
-      'مساحة المجرى محسوبة من أبعاد قاسها المستخدم بنفسه (إقرار صريح). ' +
-      'الأبعاد نفسها مش مدخلة في التطبيق، فالحساب مش متحقق منه هنا. ', 'declared-measured-profile');
+      'مساحة المجرى محسوبة، والقبول هنا قائم على إقرارك إن الأبعاد كانت مقاسة. ' +
+      'الأبعاد نفسها مش مدخلة، فالمحرك ما قدرش يتحقق من الحساب ولا من إن الصافي أقل من الخام. ' +
+      'ده المسار الأضعف: الأفضل إدخال عرض المجرى وعمقه ليصبح القبول متحققاً منه.', 'declared-measured-profile', 'declaration-only');
   }
   return mk(false, 'profile-not-evidenced',
     'مساحة المجرى محسوبة، لكن مفيش دليل على إنها من أبعاد مقاسة: ' +
-    'أدخل عرض المجرى وعمقه، أو أقر إن المساحة محسوبة من أبعاد قِستها بنفسك. ' +
+    'أدخل عرض المجرى وعمقه (المسار المفضل والمتحقق منه)، ' +
+    'أو أقر إن المساحة محسوبة من أبعاد قِستها بنفسك (مسار احتياطي أضعف بدون تحقق آلي). ' +
     'بدون كده المساحة ماينفعش تبني عليها اعتماد نهائي.');
 }
 
@@ -3903,11 +3908,18 @@ function computeApproval(args) {
   if (softAssumed.length) {
     advisories.push('قيم افترضها المحرك ومسجّلة كتقديرية (مش حاجبة للاعتماد بس لازم تتراجع): ' + softAssumed.join('، ') + '.');
   }
-  advisories.push('معامل ملء المجرى معروض كقيمة بدون حكم آلي: مفيش حد قبول عام (0.40 أو غيره) في النسخة 0.2.0. ' +
+  advisories.push('معامل ملء المجرى معروض كقيمة بدون حكم آلي: مفيش حد قبول عام (0.40 أو غيره) في النسخة 0.2.2. ' +
     'الحد بيتحدد بمراجعة تصنيع موثقة حسب نوع التصميم والعزل وطريقة الإدخال (VAL-010 / VAL-019).');
   advisories.push('الحد الهندسي المستخدم في حلقة التصحيح هو إن مساحة النحاس ماتزيدش عن مساحة المجرى الصافية (ملء ≤ 1.0)، ' +
     'وده حد استحالة هندسية مش حد قبول تصنيع.');
 
+  if (slot.ok && slot.verification === 'declaration-only') {
+    advisories.push(slot.basis === 'declared-measured-profile'
+      ? 'قبول مساحة المجرى قائم على إقرارك إن الأبعاد كانت مقاسة، مش على تحقق آلي. ' +
+        'أدخل عرض المجرى وعمقه لو عايز المحرك يتحقق من الحساب بنفسه.'
+      : 'قبول مساحة المجرى قائم على إقرارك إنها مقاسة مباشرة، مش على تحقق آلي. ' +
+        'إدخال عرض المجرى وعمقه بيخلي المحرك يتحقق من الاتساب بنفسه.');
+  }
   const blocked = blockers.length > 0 && (blockers.some((b) => b.code === 'DESIGN-NOT-CONVERGED' || b.code === 'VALIDATION-FAIL'));
   const status = blocked ? 'blocked' : (blockers.length ? 'preliminary' : 'approved');
   const textAr = status === 'approved'
@@ -4032,7 +4044,7 @@ function parallelPathModel(design) {
     return unsupported('مجموعات الفاز (' + groupsPerPhase + ') مش بتتقسم بالتساوي على ' + a + ' مسار، فالمسارات هتختلف في الـEMF.');
   }
   if (layers === 'single-layer' && a > 1) {
-    return unsupported('لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة في النسخة 0.2.0.');
+    return unsupported('لفّة الطبقة الواحدة بمسارات متوازية مش منمذجة في النسخة 0.2.2.');
   }
 
   // توزيع المجموعات على المسارات: بالتناوب (group index % a) — كل مسار بياخد مجموعات متساوية ومتباعدة 180° كهربية.
@@ -4316,7 +4328,7 @@ const EQUATIONS = [
 ];
 
 /**
- * معادلات 0.2.0 خارج جدول EQUATIONS المحفوظ (20 معادلة) لعدم كسر واجهة الجدول الحالية.
+ * معادلات 0.2.x خارج جدول EQUATIONS المحفوظ (20 معادلة) لعدم كسر واجهة الجدول الحالية.
  * الواجهة بتدمج الاتنين لو حبت: EQUATIONS.concat(EXTRA_EQUATIONS).
  */
 const EXTRA_EQUATIONS = [
@@ -4387,7 +4399,7 @@ if (typeof window !== 'undefined') {
 })();
 </script><script>
 /* ==========================================================================
-   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.2.0)
+   5) طبقة التكيّف مع المحرك الهندسي الحقيقي (window.MEI v0.2.2)
    التوقيع الحقيقي: بارامترات منفصلة، وكل التجميع بيحصل هنا.
    ========================================================================== */
 "use strict";
@@ -4427,7 +4439,7 @@ function designInput(data, meas) {
   inp.efficiency = nn(data.efficiency);
   inp.powerFactor = nn(data.powerFactor);
   inp.currentDensityAPerMm2 = nn(data.currentDensityAPerMm2);
-  /* 0.2.0: تصنيف مصدر مساحة المجرى + تاريخ القياس + قراءات العزل */
+  /* 0.2.x: تصنيف مصدر مساحة المجرى + تاريخ القياس + قراءات العزل */
   if (data.slotAreaProvenance) inp.provenance = { slotAreaMm2: data.slotAreaProvenance };
   if (data.slotAreaProfileMeasured === "yes") inp.slotAreaProfileMeasured = true;
   /* مراجعة تصنيع المجرى: بدونها مفيش اعتماد نهائي (مفيش حد ملء عام) */
@@ -4458,7 +4470,7 @@ function designInput(data, meas) {
   return inp;
 }
 
-/* ---------- 0.2.0: الاعتماد، تصنيف المصدر، واختبار PI ---------- */
+/* ---------- 0.2.x: الاعتماد، تصنيف المصدر، واختبار PI ---------- */
 function provLabel(cls) {
   const m = {
     MEASURED: bi("مقاسة", "Measured"), CALCULATED: bi("محسوبة", "Calculated"),
@@ -4468,10 +4480,16 @@ function provLabel(cls) {
 }
 function slotBasisAr(gate) {
   if (!gate) return "—";
-  if (gate.basis === "direct-measurement") return "مساحة مقاسة مباشرة";
-  if (gate.basis === "measured-profile") return "محسوبة من عرض وعمق مقاسين (متحقق منها)";
-  if (gate.basis === "declared-measured-profile") return "محسوبة من أبعاد قاسها المستخدم (إقرار)";
+  if (gate.basis === "direct-measurement") return "مقاسة مباشرة (إقرار المستخدم، مفيش تحقق آلي)";
+  if (gate.basis === "measured-profile") return "محسوبة من عرض وعمق مقاسين (المحرك تحقق من الحساب)";
+  if (gate.basis === "declared-measured-profile") return "محسوبة من أبعاد قاسها المستخدم (إقرار فقط، مفيش تحقق آلي)";
   return "مش متحقق منها";
+}
+function slotVerificationAr(gate) {
+  if (!gate) return "—";
+  return gate.verification === "engine-checked"
+    ? "متحقق منه آلياً: الأبعاد مدخلة والصافي أقل من الخام"
+    : "قبول على إقرار المستخدم بدون تحقق آلي";
 }
 function approvalText(ap) {
   if (!ap) return { ar: "", en: "" };
@@ -4655,6 +4673,7 @@ function computeDesign(out, data, meas) {
     [bi("معامل ملء المجرى", "Slot fill factor"), w.slotFillFactor === null || w.slotFillFactor === undefined ? "—" : num(w.slotFillFactor, 4)],
     [bi("طريقة حساب الملء", "Fill derivation"), w.slotFillDerivation ? bi(w.slotFillDerivation.formulaAr, w.slotFillDerivation.formulaAr) : "—"],
     [bi("أساس مساحة المجرى", "Slot area basis"), d.slotAreaGate ? bi(slotBasisAr(d.slotAreaGate), slotBasisAr(d.slotAreaGate)) : "—"],
+    [bi("تحقق مساحة المجرى", "Slot area verification"), d.slotAreaGate ? bi(slotVerificationAr(d.slotAreaGate), slotVerificationAr(d.slotAreaGate)) : "—"],
     [bi("المساحة الخام (عرض × عمق)", "Gross area (width × depth)"),
       (d.slotAreaGate && d.slotAreaGate.profile && d.slotAreaGate.profile.grossAreaMm2)
         ? num(d.slotAreaGate.profile.grossAreaMm2, 2) + " mm²" : "—"],
@@ -4884,7 +4903,7 @@ function computeTests(out, data, meas) {
 
   out.warnings = (g.warnings || []).slice();
   out.reference = g.reference || [];
-  /* 0.2.0: PI مربوط بقراءات العزل الفعلية */
+  /* 0.2.x: PI مربوط بقراءات العزل الفعلية */
   const pi = M.piAssessment({
     r1Mohm: nn(meas.ir1Mohm), r10Mohm: nn(meas.ir10Mohm),
     r1AtMin: 1, r10AtMin: 10,
@@ -4915,7 +4934,7 @@ const DEFAULT_SETTINGS = {
   lang: "ar",
   year: YEAR_NOW,
   font: "normal",
-  built: "0.2.1",
+  built: "0.2.2",
   contact: { phone: "", email: "", website: "", address: "" },
   profile: { name: "", workshop: "", voltage: 380, frequency: 50, poles: 4 }
 };
